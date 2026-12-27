@@ -164,3 +164,55 @@ export const MAPS_ROUTE_URL =
   'https://www.google.com/maps/dir/Calle+Goiri+1,+Madrid/Club+Belambra+Lou+Sarri,+Gourette'
 
 export const FORFAIT_CODES = ['04042020', '442020'] as const
+
+export const RENTAL_INTRO: DialogueLine = {
+  speaker: 'JON',
+  text: '¡Eh! ¿A dónde vas a esquiar sin esquís? Entra en la tienda y selecciona todo el equipo que necesitas.',
+}
+
+export const RENTAL_REACTIONS = {
+  esquis: {
+    speaker: 'JUAN',
+    text: '¡Estos sí! Sin esquís no hay bajada que valga.',
+  },
+  botas: {
+    speaker: 'JON',
+    text: 'Botas bien atadas. Que no se te escape un pie en el telesilla.',
+  },
+  bastones: {
+    speaker: 'JUAN',
+    text: 'Bastones listos. Ahora sí parezco esquiador... más o menos.',
+  },
+} as const satisfies Record<string, DialogueLine>
+
+export const RENTAL_HELMET: DialogueLine = {
+  speaker: 'JON',
+  text: '¡Eh, casco no! Que ya te lo regalé ayer... ahora ya sabes para qué era 😉',
+}
+
+export const RENTAL_GIFT = {
+  badge: '★ REGALO DESBLOQUEADO',
+  title: 'MATERIAL DE ESQUÍ COMPLETO · 3 DÍAS',
+  detail: 'Alquiler de esquís, botas y bastones durante los 3 días en Gourette (¡el casco ya lo traes de casa!)',
+} as const
+
+export const DESCENT_INTRO: DialogueLine = {
+  speaker: 'JON',
+  text: 'Ya estamos en la cumbre de Pène Blanque (2450 m). ¡A ver qué tal bajas hasta el hotel!',
+}
+
+export const DESCENT_JUAN: DialogueLine = {
+  speaker: 'JUAN',
+  text: 'Bueno... igual ha sido culpa de la nieve...',
+}
+
+export const DESCENT_JON: DialogueLine = {
+  speaker: 'JON',
+  text: 'Mmm... por si acaso, creo que nos vendrán bien unas clasecitas.',
+}
+
+export const DESCENT_GIFT = {
+  badge: '★ REGALO DESBLOQUEADO',
+  title: 'CLASES PARTICULARES · 3 DÍAS',
+  detail: '1h 30 al día de profesor particular para los dos durante los 3 días',
+} as const

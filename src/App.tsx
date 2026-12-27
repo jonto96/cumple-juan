@@ -4,11 +4,13 @@ import { MuteButton } from './components/MuteButton'
 import { BreakfastScene } from './scenes/BreakfastScene'
 import { CandlesScene } from './scenes/CandlesScene'
 import { CarScene } from './scenes/CarScene'
-import { Chapter3Scene } from './scenes/Chapter3Scene'
+import { DescentScene } from './scenes/DescentScene'
+import { FinaleScene } from './scenes/FinaleScene'
 import { ForfaitsScene } from './scenes/ForfaitsScene'
 import { GouretteScene } from './scenes/GouretteScene'
 import { HotelScene } from './scenes/HotelScene'
 import { IntroScene } from './scenes/IntroScene'
+import { RentalScene } from './scenes/RentalScene'
 import {
   advanceScene,
   beginTransition,
@@ -100,8 +102,14 @@ export default function App() {
         {game.scene === 'forfaits' ? (
           <ForfaitsScene onContinue={() => startTransition('chapter')} />
         ) : null}
-        {game.scene === 'chapter3' ? (
-          <Chapter3Scene onReplay={() => setGame(replayQuest())} />
+        {game.scene === 'rental' ? (
+          <RentalScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'descent' ? (
+          <DescentScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'finale' ? (
+          <FinaleScene onReplay={() => setGame(replayQuest())} />
         ) : null}
         <TransitionOverlay kind={game.transition} />
       </div>
