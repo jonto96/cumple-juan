@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { retroSynth } from '../audio/synth'
 import forfaitsArt from '../assets/venta-forfaits.webp'
+import { ActionChip } from '../components/ActionChip'
 import { DialogueBox } from '../components/DialogueBox'
 import { GiftCard } from '../components/GiftCard'
 import { PixelButton } from '../components/PixelButton'
 import { SceneArt } from '../components/SceneArt'
+import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
 import {
   FORFAIT_CODES,
@@ -100,23 +102,19 @@ export function ForfaitsScene({ onContinue }: ForfaitsSceneProps) {
         setScreenTap((value) => value + 1)
       }}
     >
-      <SceneArt src={forfaitsArt} alt="Venta de forfaits Gourette" posX={0.28}>
+      <SceneArt src={forfaitsArt} alt="Venta de forfaits Gourette" posX={0.38}>
         {step === 'intro' || step === 'ready' ? (
-          <button
-            type="button"
-            className="machine-hotspot"
-            aria-label="Usar máquina de forfaits"
-            onPointerDown={(event) => {
-              event.stopPropagation()
-              if (step === 'ready' || step === 'intro') openMachine()
-            }}
-          >
-            <span className="hotspot-pulse" />
-          </button>
+          <ActionChip
+            label="INTRODUCIR CÓDIGO"
+            next
+            style={{ left: '28%', top: '46%' }}
+            onPress={openMachine}
+          />
         ) : null}
         {step === 'printing' ? <div className="forfait-print">FORFAIT · 3 DÍAS</div> : null}
       </SceneArt>
       <Snowfall soft />
+      <SceneBadge label="VENTA DE FORFAITS · GOURETTE" />
 
       <div className="scene-ui">
         <div className="scene-ui-top" />

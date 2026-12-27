@@ -12,13 +12,13 @@ Web app interactiva de cumpleaños para Juan (29 de diciembre de 2026). Estétic
 
 4. Viaje en coche: radio retro y ruta Madrid → Gourette
 5. Llegada al Club Belambra Lou Sarri (noche, descanso y mañana)
-6. Minijuego: buffet del desayuno → media pensión
+6. Minijuego: buffet del desayuno en orden (croissants → tostadas → zumos → frutita → café) → media pensión
 7. Minijuego: máquina de forfaits → forfait 3 días
 
 ## Acto 3
 
 8. Minijuego: tienda de alquiler Lou Sarri → material completo 3 días
-9. Minijuego: descenso desde Pène Blanque → clases particulares
+9. Minijuego: descenso desde Pène Blanque (si chocas, repites la bajada) → clases particulares
 10. Cierre: dedicatoria, álbum de recuerdos y resumen de los 5 regalos
 
 ### Radio del coche

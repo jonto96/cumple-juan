@@ -5,6 +5,7 @@ import hotelNightArt from '../assets/hotel-noche.webp'
 import { DialogueBox } from '../components/DialogueBox'
 import { PixelButton } from '../components/PixelButton'
 import { SceneArt } from '../components/SceneArt'
+import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
 import { HOTEL_DAY_LINE, HOTEL_NIGHT_LINE, HOTEL_REST_LINE } from './script'
 
@@ -99,16 +100,23 @@ export function HotelScene({ onContinue }: HotelSceneProps) {
     >
       {showNight ? (
         <>
-          <SceneArt src={hotelNightArt} alt="Hotel Belambra Lou Sarri de noche" posX={0.3} />
+          <SceneArt src={hotelNightArt} alt="Hotel Belambra Lou Sarri de noche" posX={0.5} />
           <div className="hotel-glow" />
           <Snowfall soft />
         </>
       ) : null}
       {showDay ? (
         <>
-          <SceneArt src={hotelDayArt} alt="Hotel Belambra Lou Sarri de día" posX={0.3} />
+          <SceneArt src={hotelDayArt} alt="Hotel Belambra Lou Sarri de día" posX={0.5} />
           <Snowfall />
         </>
+      ) : null}
+
+      {phase === 'night' || phase === 'to-rest' ? (
+        <SceneBadge label="HOTEL BELAMBRA · LOU SARRI" detail="NOCHE" />
+      ) : null}
+      {phase === 'day' || phase === 'to-day' ? (
+        <SceneBadge label="HOTEL BELAMBRA · LOU SARRI" detail="DÍA" />
       ) : null}
 
       {phase === 'night' || phase === 'day' ? (

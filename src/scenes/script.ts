@@ -106,21 +106,33 @@ export const HOTEL_DAY_LINE: DialogueLine = {
 
 export const BREAKFAST_INTRO: DialogueLine = {
   speaker: 'JON',
-  text: 'Buffet del Lou Sarri. Toca **croissants**, **tortilla**, **zumos** y **café** para llenar la bandeja.',
+  text: 'Buffet del Lou Sarri. Llena la bandeja **en orden**: croissants, tostadas, zumos, frutita y café.',
 }
+
+export const BREAKFAST_HINTS = {
+  croissants: '¡Primero a por los croissants!',
+  tostadas: '¡Ahora unas tostadas!',
+  zumos: '¡Ahora el zumo de naranja!',
+  frutita: '¡No te olvides de la frutita!',
+  cafe: '¡Y para terminar, el café!',
+} as const
 
 export const BREAKFAST_REACTIONS = {
   croissants: {
     speaker: 'JUAN',
     text: 'Empiezo fuerte. El desayuno también es un deporte de invierno.',
   },
-  tortilla: {
+  tostadas: {
     speaker: 'JON',
-    text: 'Tortilla de verdad. Esto ya parece vacaciones.',
+    text: 'Tostada con jamón. Esto ya parece vacaciones.',
   },
   zumos: {
     speaker: 'JUAN',
     text: 'Zumo de naranja. Vitamina C contra el frío de fuera.',
+  },
+  frutita: {
+    speaker: 'JON',
+    text: 'Una mandarina para el camino. El buffet también pide fruta.',
   },
   cafe: {
     speaker: 'JON',

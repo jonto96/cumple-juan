@@ -1,7 +1,8 @@
 :root {
   --night: #000000;
-  --dialog: #f4f6fa;
-  --bevel: #8c909f;
+  --dialog: #f9faff;
+  --dialog-glass: rgba(249, 250, 255, 0.94);
+  --bevel: #b7bdcb;
   --sky: #cbe7ff;
   --snow: #e8f4ff;
   --sapphire: #003e94;
@@ -12,7 +13,13 @@
   --lcd: #9bbc0f;
   --lcd-dark: #0f380f;
   --ink: #1b1f2a;
-  --hard-shadow: 4px 4px 0 #000000;
+  --line: #3a4254;
+  --line-soft: #6d7688;
+  --hard-shadow: 0 8px 18px rgba(18, 24, 38, 0.22);
+  --press-shadow: 0 3px 8px rgba(18, 24, 38, 0.18);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-pill: 999px;
   --font-title: 'Press Start 2P', monospace;
   --font-label: 'Silkscreen', monospace;
   --font-dialog: 'Space Mono', monospace;
