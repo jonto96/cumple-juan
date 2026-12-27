@@ -20,6 +20,7 @@ type Step = 'intro' | 'ready' | 'play' | 'juan' | 'jon' | 'gift' | 'done'
 const RETRY_COPY: Record<Exclude<SkiCrashKind, 'finale'>, string> = {
   pine: '¡Uy! Te has comido un pino — ¡otra vez!',
   rock: '¡Uy! Te has comido una roca — ¡otra vez!',
+  snowman: '¡Uy! Te has comido un muñeco de nieve — ¡otra vez!',
 }
 
 export function DescentScene({ onContinue }: DescentSceneProps) {

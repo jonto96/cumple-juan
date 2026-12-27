@@ -1,8 +1,9 @@
 const RUN_MS = 12000
 const PISTE_LEFT = 0.27
 const PISTE_RIGHT = 0.73
+const SKIER_Y_RATIO = 0.24
 
-type ObstacleKind = 'pine' | 'rock' | 'snowman' | 'ice'
+type ObstacleKind = 'pine' | 'rock' | 'snowman'
 
 type Obstacle = {
   kind: ObstacleKind
@@ -11,11 +12,24 @@ type Obstacle = {
   w: number
   h: number
   hit: boolean
+  finale: boolean
 }
 
 type Flake = { x: number; y: number; speed: number }
 
-export type SkiCrashKind = 'pine' | 'rock' | 'finale'
+type Particle = {
+  x: number
+  y: number
+  vx: number
+  vy: number
+  life: number
+  size: number
+  color: string
+}
+
+type SpriteSize = { w: number; h: number }
+
+export type SkiCrashKind = 'pine' | 'rock' | 'snowman' | 'finale'
 
 export type SkiRunHandle = {
   stop: () => void
@@ -26,6 +40,13 @@ type SkiRunOptions = {
   onCrash: (kind: SkiCrashKind) => void
 }
 
+const SPRITE_SRC = {
+  pine: `${import.meta.env.BASE_URL}assets/ski-pine.webp`,
+  rock: `${import.meta.env.BASE_URL}assets/ski-rock.webp`,
+  snowman: `${import.meta.env.BASE_URL}assets/ski-snowman.webp`,
+  skier: `${import.meta.env.BASE_URL}assets/ski-skier.webp`,
+} as const
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
@@ -33,6 +54,12 @@ function clamp(value: number, min: number, max: number): number {
 function smoothstep(value: number): number {
   const t = clamp(value, 0, 1)
   return t * t * (3 - 2 * t)
+}
+
+function loadImage(src: string): HTMLImageElement {
+  const image = new Image()
+  image.src = src
+  return image
 }
 
 function makeSeamlessSlope(image: HTMLImageElement): HTMLCanvasElement {
@@ -82,114 +109,29 @@ function makeSeamlessSlope(image: HTMLImageElement): HTMLCanvasElement {
   return output
 }
 
-function drawPine(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
-  ctx.fillStyle = 'rgba(20, 40, 28, 0.18)'
-  ctx.beginPath()
-  ctx.ellipse(x + w * 0.5, y + h * 0.92, w * 0.38, h * 0.08, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#5a3a22'
-  ctx.fillRect(x + w * 0.42, y + h * 0.72, w * 0.16, h * 0.24)
-  ctx.fillStyle = '#1d6a3c'
-  ctx.beginPath()
-  ctx.moveTo(x + w * 0.5, y)
-  ctx.lineTo(x + w * 0.92, y + h * 0.42)
-  ctx.lineTo(x + w * 0.08, y + h * 0.42)
-  ctx.closePath()
-  ctx.moveTo(x + w * 0.5, y + h * 0.22)
-  ctx.lineTo(x + w * 0.98, y + h * 0.68)
-  ctx.lineTo(x + w * 0.02, y + h * 0.68)
-  ctx.closePath()
-  ctx.fill()
-  ctx.fillStyle = '#e8f4ff'
-  ctx.fillRect(x + w * 0.38, y + h * 0.18, w * 0.16, h * 0.06)
-}
-
-function drawRock(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
-  ctx.fillStyle = 'rgba(20, 28, 40, 0.16)'
-  ctx.beginPath()
-  ctx.ellipse(x + w * 0.5, y + h * 0.88, w * 0.42, h * 0.12, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#6d7380'
-  ctx.beginPath()
-  ctx.ellipse(x + w * 0.5, y + h * 0.58, w * 0.46, h * 0.34, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#9aa1ad'
-  ctx.beginPath()
-  ctx.ellipse(x + w * 0.4, y + h * 0.48, w * 0.16, h * 0.1, 0, 0, Math.PI * 2)
-  ctx.fill()
-}
-
-function drawSkier(
+function drawShadow(
   ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+): void {
+  ctx.fillStyle = 'rgba(28, 48, 72, 0.22)'
+  ctx.beginPath()
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+function drawSprite(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
   x: number,
   y: number,
-  lean: number,
-  crashed: boolean,
-  crashT: number,
-  scale: number,
+  w: number,
+  h: number,
 ): void {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(scale, scale)
-  ctx.fillStyle = 'rgba(20, 28, 40, 0.16)'
-  ctx.beginPath()
-  ctx.ellipse(0, 16, 12, 3, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  if (crashed) {
-    const spin = Math.floor(crashT / 80) % 4
-    ctx.fillStyle = '#b5182d'
-    ctx.fillRect(-6, 4, 12, 6)
-    ctx.fillStyle = '#f0d2b0'
-    ctx.fillRect(-3, 0, 6, 5)
-    ctx.fillStyle = '#003e94'
-    ctx.fillRect(-4, -2, 8, 3)
-    ctx.fillStyle = '#1b1f2a'
-    ctx.fillRect(-14 + spin * 2, 10, 12, 2)
-    ctx.fillRect(4 - spin, 12, 12, 2)
-    ctx.fillStyle = '#febb30'
-    const star = [
-      [-16, -10],
-      [12, -14],
-      [-4, -18],
-    ]
-    star.forEach(([sx, sy], index) => {
-      const ox = ((spin + index) % 3) - 1
-      ctx.fillRect(sx + ox, sy, 3, 3)
-    })
-    ctx.restore()
-    return
-  }
-
-  const tilt = lean < -0.2 ? -1 : lean > 0.2 ? 1 : 0
-  ctx.fillStyle = '#1b1f2a'
-  ctx.fillRect(-8 + tilt, 14, 16, 2)
-  ctx.fillStyle = '#b5182d'
-  ctx.fillRect(-5, 6, 10, 8)
-  ctx.fillStyle = '#f0d2b0'
-  ctx.fillRect(-3, 2, 6, 5)
-  ctx.fillStyle = '#003e94'
-  ctx.fillRect(-4, 0, 8, 3)
-  ctx.fillStyle = '#d7deea'
-  ctx.fillRect(-9, 8, 2, 8)
-  ctx.fillRect(7, 8, 2, 8)
-  ctx.restore()
-}
-
-function drawSnowman(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
-  ctx.fillStyle = '#f7fbff'
-  ctx.beginPath()
-  ctx.ellipse(x + w * 0.5, y + h * 0.72, w * 0.34, h * 0.24, 0, 0, Math.PI * 2)
-  ctx.ellipse(x + w * 0.5, y + h * 0.42, w * 0.24, h * 0.2, 0, 0, Math.PI * 2)
-  ctx.ellipse(x + w * 0.5, y + h * 0.18, w * 0.16, h * 0.16, 0, 0, Math.PI * 2)
-  ctx.fill()
-  ctx.fillStyle = '#1b1f2a'
-  ctx.fillRect(x + w * 0.42, y + h * 0.14, 4, 4)
-  ctx.fillRect(x + w * 0.54, y + h * 0.14, 4, 4)
-  ctx.fillStyle = '#e07a2f'
-  ctx.fillRect(x + w * 0.48, y + h * 0.2, 8, 3)
-  ctx.fillStyle = '#b5182d'
-  ctx.fillRect(x + w * 0.32, y + h * 0.34, w * 0.36, 5)
+  if (!image.complete || image.naturalWidth === 0) return
+  ctx.drawImage(image, x, y, w, h)
 }
 
 export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): SkiRunHandle {
@@ -200,6 +142,12 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
 
   const background = new Image()
   background.src = options.backgroundSrc
+  const sprites = {
+    pine: loadImage(SPRITE_SRC.pine),
+    rock: loadImage(SPRITE_SRC.rock),
+    snowman: loadImage(SPRITE_SRC.snowman),
+    skier: loadImage(SPRITE_SRC.skier),
+  }
   let slopeTile: CanvasImageSource = background
   let slopeTileHeight = 0
 
@@ -231,6 +179,7 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   let finaleSpawned = false
 
   const obstacles: Obstacle[] = []
+  const particles: Particle[] = []
   const flakes: Flake[] = Array.from({ length: 36 }, (_, i) => ({
     x: (i * 29) % 390,
     y: (i * 47) % 844,
@@ -243,6 +192,21 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     return { left, right, width: right - left }
   }
 
+  const skierY = () => cssH * SKIER_Y_RATIO
+
+  const obstacleSize = (kind: ObstacleKind, finale = false): SpriteSize => {
+    const unit = cssW / 390
+    if (kind === 'pine') return { w: 68 * unit, h: 110 * unit }
+    if (kind === 'rock') return { w: 86 * unit, h: 56 * unit }
+    if (finale) return { w: 118 * unit, h: 154 * unit }
+    return { w: 74 * unit, h: 98 * unit }
+  }
+
+  const skierSize = (): SpriteSize => {
+    const unit = cssW / 390
+    return { w: 86 * unit, h: 134 * unit }
+  }
+
   const resize = () => {
     const rect = canvas.getBoundingClientRect()
     const dpr = Math.min(2, window.devicePixelRatio || 1)
@@ -251,6 +215,7 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     canvas.width = Math.round(cssW * dpr)
     canvas.height = Math.round(cssH * dpr)
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.imageSmoothingEnabled = false
     if (skierX === 0) {
       skierX = cssW / 2
       targetX = skierX
@@ -260,25 +225,30 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   resize()
   window.addEventListener('resize', resize)
 
-  const spawn = (kind: ObstacleKind, x: number, y: number, w: number, h: number) => {
-    obstacles.push({ kind, x, y, w, h, hit: false })
+  const spawn = (kind: ObstacleKind, x: number, y: number, w: number, h: number, finale = false) => {
+    obstacles.push({ kind, x, y, w, h, hit: false, finale })
   }
 
   const spawnWave = () => {
     const { left, width } = pisteBounds()
-    const lane = left + 8 + Math.random() * Math.max(12, width - 42)
-    if (Math.random() < 0.58) spawn('pine', lane, -48, 34, 46)
-    else spawn('rock', lane + 2, -30, 32, 24)
+    const roll = Math.random()
+    const kind: ObstacleKind = roll < 0.4 ? 'pine' : roll < 0.74 ? 'rock' : 'snowman'
+    const size = obstacleSize(kind)
+    const maxX = left + width - size.w - 4
+    const x = left + 4 + Math.random() * Math.max(8, maxX - (left + 4))
+    spawn(kind, x, cssH + 16, size.w, size.h)
   }
 
   const spawnFinale = () => {
     const { left, width } = pisteBounds()
-    spawn('pine', left - 22, -52, 34, 46)
-    spawn('pine', left + 10, -62, 34, 46)
-    spawn('pine', left + width - 44, -54, 34, 46)
-    spawn('pine', left + width - 8, -46, 34, 46)
-    spawn('ice', left - 6, -78, width + 12, 28)
-    spawn('snowman', left + width * 0.26, -138, width * 0.48, 88)
+    const pine = obstacleSize('pine')
+    const snowmanH = obstacleSize('snowman', true).h
+    const snowmanW = width * 0.92
+    spawn('pine', left - pine.w * 0.35, cssH + 28, pine.w, pine.h, true)
+    spawn('pine', left + 8, cssH + 46, pine.w, pine.h, true)
+    spawn('pine', left + width - pine.w - 8, cssH + 40, pine.w, pine.h, true)
+    spawn('pine', left + width - pine.w * 0.55, cssH + 22, pine.w, pine.h, true)
+    spawn('snowman', left + (width - snowmanW) / 2, cssH + 168, snowmanW, snowmanH, true)
     finaleSpawned = true
   }
 
@@ -290,12 +260,9 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   const onPointerDown = (event: PointerEvent) => {
     if (crashed) return
     canvas.setPointerCapture(event.pointerId)
-    const rect = canvas.getBoundingClientRect()
-    const localY = event.clientY - rect.top
-    if (localY < rect.height * 0.42) return
     dragging = true
-    const x = pointerToX(event)
-    targetX = x
+    const rect = canvas.getBoundingClientRect()
+    targetX = pointerToX(event)
     holding = event.clientX < rect.left + rect.width / 2 ? 'left' : 'right'
   }
 
@@ -316,12 +283,36 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   canvas.addEventListener('pointercancel', onPointerUp)
 
   const hitTest = (obstacle: Obstacle, sx: number, sy: number) => {
+    const skier = skierSize()
+    const skierLeft = sx - skier.w * 0.22
+    const skierRight = sx + skier.w * 0.22
+    const skierTop = sy + skier.h * 0.08
+    const skierBottom = sy + skier.h * 0.46
+    const insetX = obstacle.kind === 'rock' ? obstacle.w * 0.18 : obstacle.w * 0.22
+    const insetTop = obstacle.kind === 'pine' ? obstacle.h * 0.28 : obstacle.h * 0.22
+    const insetBottom = obstacle.h * 0.12
     return (
-      sx + 12 > obstacle.x + 4 &&
-      sx - 12 < obstacle.x + obstacle.w - 4 &&
-      sy + 20 > obstacle.y + 4 &&
-      sy < obstacle.y + obstacle.h - 2
+      skierRight > obstacle.x + insetX &&
+      skierLeft < obstacle.x + obstacle.w - insetX &&
+      skierBottom > obstacle.y + insetTop &&
+      skierTop < obstacle.y + obstacle.h - insetBottom
     )
+  }
+
+  const burstCrash = (x: number, y: number) => {
+    particles.length = 0
+    for (let i = 0; i < 18; i += 1) {
+      const angle = (Math.PI * 2 * i) / 18
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * (1.2 + (i % 4) * 0.4),
+        vy: Math.sin(angle) * (1.1 + (i % 3) * 0.35) - 0.6,
+        life: 1,
+        size: 2 + (i % 3),
+        color: i % 3 === 0 ? '#febb30' : '#f4fbff',
+      })
+    }
   }
 
   const drawBackground = (scroll: number) => {
@@ -334,11 +325,54 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     const tileW = slopeTile instanceof HTMLCanvasElement ? slopeTile.width : background.naturalWidth
     const tileH = cssW * (slopeTileHeight / tileW)
     const phase = ((scroll % tileH) + tileH) % tileH
+    // Increasing scroll moves the piste upward so the descent reads as skiing downhill.
     let y = -phase
     while (y < cssH) {
       ctx.drawImage(slopeTile, 0, y, cssW, tileH + 1)
       y += tileH
     }
+  }
+
+  const drawObstacle = (obstacle: Obstacle) => {
+    const image = sprites[obstacle.kind]
+    drawShadow(
+      ctx,
+      obstacle.x + obstacle.w * 0.5,
+      obstacle.y + obstacle.h * 0.9,
+      obstacle.w * 0.34,
+      obstacle.h * 0.07,
+    )
+    drawSprite(ctx, image, obstacle.x, obstacle.y, obstacle.w, obstacle.h)
+  }
+
+  const drawSkier = (now: number) => {
+    const size = skierSize()
+    const sy = skierY()
+    const crashT = crashed ? now - crashAt : 0
+    const leanDeg = clamp(lean * 3.4, -11, 11)
+    const rotation = crashed ? ((78 + Math.min(18, crashT / 40)) * Math.PI) / 180 : (leanDeg * Math.PI) / 180
+
+    ctx.save()
+    ctx.translate(skierX, sy)
+    ctx.rotate(rotation)
+    drawShadow(ctx, 0, size.h * 0.42, size.w * 0.28, size.h * 0.05)
+    drawSprite(ctx, sprites.skier, -size.w / 2, -size.h / 2, size.w, size.h)
+    ctx.restore()
+
+    if (!crashed) return
+
+    const spin = Math.floor(crashT / 90)
+    ctx.fillStyle = '#febb30'
+    const stars = [
+      [-28, -36],
+      [24, -42],
+      [-8, -52],
+      [16, -28],
+    ]
+    stars.forEach(([sx, syStar], index) => {
+      const ox = ((spin + index) % 3) - 1
+      ctx.fillRect(skierX + sx + ox, sy + syStar, 4, 4)
+    })
   }
 
   const draw = (now: number) => {
@@ -348,11 +382,14 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     if (!crashed) elapsed += dt
 
     const speed = crashed ? 0 : 2.4 + Math.min(1.4, elapsed / 9000)
+    const prevDistance = distance
     distance += speed * (dt / 16) * (cssH / 320)
+    const travel = distance - prevDistance
 
     const { left, right } = pisteBounds()
     const skierMin = left + 16
     const skierMax = right - 16
+    const sy = skierY()
 
     if (!crashed) {
       if (holding === 'left') targetX -= 3.2
@@ -372,39 +409,34 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     }
 
     for (const obstacle of obstacles) {
-      obstacle.y += speed * (dt / 16) * (cssH / 320) * (obstacle.kind === 'snowman' || obstacle.kind === 'ice' ? 1.15 : 1)
+      obstacle.y -= travel
     }
     for (let index = obstacles.length - 1; index >= 0; index -= 1) {
-      if (obstacles[index].y > cssH + 80) obstacles.splice(index, 1)
+      if (obstacles[index].y + obstacles[index].h < -80) obstacles.splice(index, 1)
     }
 
-    const skierY = cssH - Math.max(118, cssH * 0.18)
-    const scale = Math.max(1.7, cssW / 150)
-    const finalePassed = obstacles.some(
-      (obstacle) => (obstacle.kind === 'snowman' || obstacle.kind === 'ice') && obstacle.y > skierY + 8,
-    )
+    const finaleSnowman = obstacles.find((obstacle) => obstacle.finale && obstacle.kind === 'snowman')
+    const finalePassed = Boolean(finaleSnowman && finaleSnowman.y + finaleSnowman.h * 0.35 < sy)
     if (!crashed && finalePassed) {
       crashed = true
       crashAt = now
+      burstCrash(skierX, sy)
       options.onCrash('finale')
     }
     if (!crashed) {
       for (const obstacle of obstacles) {
         if (obstacle.hit) continue
-        if (!hitTest(obstacle, skierX, skierY)) continue
+        if (!hitTest(obstacle, skierX, sy)) continue
         obstacle.hit = true
-        if (obstacle.kind === 'snowman' || obstacle.kind === 'ice') {
-          crashed = true
-          crashAt = now
+        crashed = true
+        crashAt = now
+        burstCrash(skierX, sy)
+        if (obstacle.finale || (obstacle.kind === 'snowman' && finaleSpawned)) {
           options.onCrash('finale')
-          break
-        }
-        if (obstacle.kind === 'pine' || obstacle.kind === 'rock') {
-          crashed = true
-          crashAt = now
+        } else if (obstacle.kind === 'pine' || obstacle.kind === 'rock' || obstacle.kind === 'snowman') {
           options.onCrash(obstacle.kind)
-          break
         }
+        break
       }
     }
 
@@ -412,32 +444,39 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
       crashNotified = true
     }
 
-    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingEnabled = false
     drawBackground(distance)
 
-    for (const obstacle of obstacles) {
-      if (obstacle.y > cssH + 40 || obstacle.y < -140) continue
-      if (obstacle.kind === 'pine') drawPine(ctx, obstacle.x, obstacle.y, obstacle.w, obstacle.h)
-      else if (obstacle.kind === 'rock') drawRock(ctx, obstacle.x, obstacle.y, obstacle.w, obstacle.h)
-      else if (obstacle.kind === 'ice') {
-        ctx.fillStyle = 'rgba(185, 228, 255, 0.88)'
-        ctx.beginPath()
-        ctx.roundRect(obstacle.x, obstacle.y, obstacle.w, obstacle.h, 10)
-        ctx.fill()
-        ctx.fillStyle = 'rgba(232, 247, 255, 0.9)'
-        ctx.fillRect(obstacle.x + 10, obstacle.y + 6, obstacle.w - 20, 5)
-      } else {
-        drawSnowman(ctx, obstacle.x, obstacle.y, obstacle.w, obstacle.h)
-      }
+    const ordered = obstacles
+      .filter((obstacle) => obstacle.y < cssH + 40 && obstacle.y + obstacle.h > -40)
+      .sort((a, b) => b.y - a.y)
+    for (const obstacle of ordered) {
+      drawObstacle(obstacle)
     }
 
-    drawSkier(ctx, skierX, skierY, lean, crashed, crashed ? now - crashAt : 0, scale)
+    drawSkier(now)
+
+    if (crashed) {
+      for (const particle of particles) {
+        particle.x += particle.vx
+        particle.y += particle.vy
+        particle.vy += 0.08
+        particle.life -= 0.018
+        if (particle.life <= 0) continue
+        ctx.globalAlpha = Math.max(0, particle.life)
+        ctx.fillStyle = particle.color
+        ctx.fillRect(Math.floor(particle.x), Math.floor(particle.y), particle.size, particle.size)
+      }
+      ctx.globalAlpha = 1
+    }
 
     if (import.meta.env.DEV) {
       canvas.dataset.skierX = String(Math.round(skierX))
-      canvas.dataset.skierY = String(Math.round(skierY))
+      canvas.dataset.skierY = String(Math.round(sy))
       canvas.dataset.elapsed = String(Math.round(elapsed))
       canvas.dataset.finale = finaleSpawned ? '1' : '0'
+      canvas.dataset.scroll = String(Math.round(distance))
+      canvas.dataset.scrollDir = 'up'
       canvas.dataset.obstacles = obstacles
         .map(
           (obstacle) =>
