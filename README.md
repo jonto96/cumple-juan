@@ -15,11 +15,19 @@ Web app interactiva de cumpleaños para Juan (29 de diciembre de 2026). Estétic
 6. Minijuego: buffet del desayuno → media pensión
 7. Minijuego: máquina de forfaits → forfait 3 días
 
-El Capítulo 3 (alquiler, descenso y sorpresa final) se engancha al terminar el Acto 2.
+## Acto 3
+
+8. Minijuego: tienda de alquiler Lou Sarri → material completo 3 días
+9. Minijuego: descenso desde Pène Blanque → clases particulares
+10. Cierre: dedicatoria, álbum de recuerdos y resumen de los 5 regalos
 
 ### Radio del coche
 
 Por defecto suenan 3 melodías chiptune. Para usar MP3 reales, copia los archivos en `public/audio/` y descomenta `audioUrl` en `src/audio/radioTracks.ts`.
+
+### Álbum final
+
+La dedicatoria y las fotos están en `src/data/finalMemories.ts`. Para usar fotos reales, cópialas en `public/photos/` y apunta `imageUrl` a `${import.meta.env.BASE_URL}photos/tu-archivo.webp`.
 
 ## Desarrollo
 

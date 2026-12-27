@@ -6,7 +6,9 @@ export const SCENE_IDS = [
   'hotel',
   'breakfast',
   'forfaits',
-  'chapter3',
+  'rental',
+  'descent',
+  'finale',
 ] as const
 
 export type SceneId = (typeof SCENE_IDS)[number]
@@ -25,6 +27,8 @@ export const SCENE_FLOW: Record<SceneId, SceneId | null> = {
   car: 'hotel',
   hotel: 'breakfast',
   breakfast: 'forfaits',
-  forfaits: 'chapter3',
-  chapter3: null,
+  forfaits: 'rental',
+  rental: 'descent',
+  descent: 'finale',
+  finale: null,
 }

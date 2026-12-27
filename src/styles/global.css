@@ -490,9 +490,9 @@ canvas {
 
 .gift-title {
   margin: 0 0 8px;
-  font-family: var(--font-title);
-  font-size: 10px;
-  line-height: 1.55;
+  font-family: var(--font-label);
+  font-size: 16px;
+  line-height: 1.25;
   color: var(--sapphire);
 }
 
@@ -509,7 +509,7 @@ canvas {
 }
 
 .scene-art .gift-title {
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .scene-art .gift-detail {
@@ -678,7 +678,7 @@ canvas {
 }
 
 .scene-art {
-  background: #0b1220;
+  background: #1a140f;
 }
 
 .scene-art-host {
@@ -703,6 +703,15 @@ canvas {
   height: 100%;
   object-fit: fill;
   pointer-events: none;
+}
+
+.art-layer.contain {
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, calc(100cqh * 1530 / 2720));
+  height: auto;
+  aspect-ratio: 1530 / 2720;
+  transform: translate(-50%, -50%);
 }
 
 .art-layer.rumble {
@@ -1094,6 +1103,198 @@ canvas {
 .keypad-key:active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 #000;
+}
+
+.rental-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.rental-hotspot .hotspot-pulse {
+  inset: 6%;
+  border-radius: 10px;
+}
+
+.rental-hotspot.taken .hotspot-pulse {
+  animation: none;
+  border-color: #7dcea0;
+  opacity: 0.7;
+}
+
+.rental-hotspot.blocked {
+  animation: keypad-shake 0.36s steps(2);
+}
+
+.rental-hotspot .hotspot-check {
+  top: auto;
+  right: 6px;
+  bottom: 6px;
+}
+
+.scene-ski {
+  background: #8ec8ef;
+}
+
+.ski-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.ski-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+
+.ski-hint {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(16px + var(--safe-bottom));
+  margin: 0;
+  padding: 8px;
+  text-align: center;
+  background: rgba(8, 12, 22, 0.7);
+  border: 2px solid #000;
+  color: #fff;
+  font-family: var(--font-label);
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.ski-ui {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-finale {
+  background:
+    radial-gradient(circle at 50% 18%, rgba(254, 187, 48, 0.18), transparent 42%),
+    linear-gradient(#071428 0%, #123056 48%, #1a2740 100%);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.finale-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 80%, rgba(254, 187, 48, 0.12), transparent 50%);
+}
+
+.finale-scroll {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(58px + var(--safe-top)) 12px calc(16px + var(--safe-bottom));
+}
+
+.finale-letter,
+.memory-album,
+.trip-summary {
+  padding: 12px 52px 12px 12px;
+  background: #fff8e8;
+  color: var(--ink);
+  border: 4px solid #000;
+  box-shadow:
+    inset 0 0 0 3px var(--amber),
+    var(--hard-shadow);
+}
+
+.finale-kicker,
+.memory-kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: var(--sapphire);
+}
+
+.finale-title {
+  margin: 0 0 10px;
+  font-family: var(--font-title);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ruby);
+}
+
+.finale-copy,
+.memory-caption,
+.trip-summary li {
+  margin: 0 0 8px;
+  font-family: var(--font-dialog);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.finale-sign {
+  margin: 4px 0 0;
+  font-family: var(--font-label);
+  font-size: 14px;
+  color: var(--ruby);
+}
+
+.memory-frame {
+  border: 4px solid #000;
+  background: #0b1220;
+  box-shadow: inset 0 0 0 3px #8c909f;
+  touch-action: pan-y;
+}
+
+.memory-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.memory-count,
+.memory-date {
+  margin: 8px 0 0;
+  font-family: var(--font-label);
+  font-size: 12px;
+  color: var(--sapphire);
+}
+
+.memory-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.memory-btn {
+  min-height: 44px;
+  border: 3px solid #000;
+  background: var(--sapphire-light);
+  color: #fff;
+  box-shadow: 3px 3px 0 #000;
+  font-family: var(--font-title);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.memory-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
+}
+
+.trip-summary ul {
+  margin: 0;
+  padding: 0 0 0 18px;
+}
+
+.scene-finale .pixel-btn {
+  width: 100%;
+  margin: 0;
 }
 
 .forfait-print {

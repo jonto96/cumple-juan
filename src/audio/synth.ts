@@ -1,4 +1,15 @@
-export type SfxName = 'blip' | 'blow' | 'spark' | 'fanfare' | 'click' | 'pickup' | 'error' | 'key'
+export type SfxName =
+  | 'blip'
+  | 'blow'
+  | 'spark'
+  | 'fanfare'
+  | 'click'
+  | 'pickup'
+  | 'error'
+  | 'key'
+  | 'block'
+  | 'crash'
+  | 'bump'
 
 export type ChiptuneSong = {
   bpm: number
@@ -77,6 +88,21 @@ class RetroSynth {
         break
       case 'key':
         this.tone(ctx, master, 740, 0.045, 'square', 0.055)
+        break
+      case 'block':
+        this.tone(ctx, master, 520, 0.07, 'square', 0.06)
+        this.tone(ctx, master, 390, 0.09, 'square', 0.055, 0.07)
+        this.tone(ctx, master, 620, 0.08, 'triangle', 0.04, 0.16)
+        break
+      case 'bump':
+        this.tone(ctx, master, 220, 0.08, 'square', 0.06)
+        this.noise(ctx, master, 0.08, 0.08)
+        break
+      case 'crash':
+        this.noise(ctx, master, 0.28, 0.16)
+        this.tone(ctx, master, 180, 0.18, 'square', 0.08)
+        this.tone(ctx, master, 120, 0.22, 'square', 0.07, 0.12)
+        this.tone(ctx, master, 90, 0.28, 'triangle', 0.06, 0.24)
         break
     }
   }
