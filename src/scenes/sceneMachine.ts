@@ -8,12 +8,24 @@ export function beginTransition(state: GameSnapshot, transition: TransitionKind)
   return { ...state, transition }
 }
 
+export function advanceScene(state: GameSnapshot): GameSnapshot {
+  const next = ACT1_FLOW[state.scene]
+  return {
+    scene: next ?? state.scene,
+    transition: state.transition,
+  }
+}
+
 export function finishTransition(state: GameSnapshot): GameSnapshot {
   const next = ACT1_FLOW[state.scene]
   return {
     scene: next ?? state.scene,
     transition: 'none',
   }
+}
+
+export function clearTransition(state: GameSnapshot): GameSnapshot {
+  return { ...state, transition: 'none' }
 }
 
 export function goToScene(scene: SceneId): GameSnapshot {

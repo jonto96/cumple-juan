@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
+import type { Speaker } from '../scenes/script'
 import { renderRichText } from './richText'
 import { useTypewriter } from './useTypewriter'
 
 type DialogueBoxProps = {
-  name?: string
+  speaker?: Speaker
   text: string
   onAdvance: () => void
   locked?: boolean
@@ -11,7 +12,7 @@ type DialogueBoxProps = {
 }
 
 export function DialogueBox({
-  name = 'MISIÓN 29',
+  speaker,
   text,
   onAdvance,
   locked = false,
@@ -37,7 +38,7 @@ export function DialogueBox({
 
   return (
     <div
-      className="gba-box"
+      className={`gba-box${speaker ? '' : ' no-speaker'}`}
       role="button"
       tabIndex={0}
       onPointerDown={(event) => {
@@ -51,7 +52,7 @@ export function DialogueBox({
         }
       }}
     >
-      <div className="gba-name">{name}</div>
+      {speaker ? <div className={`gba-name ${speaker.toLowerCase()}`}>{speaker}</div> : null}
       <p className="gba-text">{renderRichText(visible)}</p>
       {done && !locked ? <span className="gba-caret" aria-hidden="true" /> : null}
     </div>

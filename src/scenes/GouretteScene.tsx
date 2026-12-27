@@ -1,41 +1,87 @@
 import { useState } from 'react'
 import { DialogueBox } from '../components/DialogueBox'
+import { GiftCard } from '../components/GiftCard'
 import { GouretteMap } from '../components/GouretteMap'
 import { PixelButton } from '../components/PixelButton'
 import { Snowfall } from '../components/Snowfall'
-import { GOURETTE_LINES } from './script'
+import {
+  GOURETTE_CLOSE,
+  GOURETTE_GIFT,
+  GOURETTE_INTRO,
+  GOURETTE_JUAN_REACTION,
+  type DialogueLine,
+} from './script'
 
 type GouretteSceneProps = {
   onContinue: () => void
 }
 
+type Step = 'intro' | 'gift' | 'juan' | 'close'
+
+const STEP_LINE: Record<Exclude<Step, 'gift'>, DialogueLine> = {
+  intro: GOURETTE_INTRO,
+  juan: GOURETTE_JUAN_REACTION,
+  close: GOURETTE_CLOSE,
+}
+
 export function GouretteScene({ onContinue }: GouretteSceneProps) {
-  const [line, setLine] = useState(0)
+  const [step, setStep] = useState<Step>('intro')
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
-  const last = line >= GOURETTE_LINES.length - 1
+  const [giftReady, setGiftReady] = useState(false)
 
   const advance = () => {
     if (showCta) return
-    if (!last) {
-      setLine((value) => value + 1)
+    if (step === 'intro') {
+      setStep('gift')
+      setGiftReady(false)
+      window.setTimeout(() => setGiftReady(true), 900)
+      return
+    }
+    if (step === 'gift') {
+      if (!giftReady) return
+      setStep('juan')
+      return
+    }
+    if (step === 'juan') {
+      setStep('close')
       return
     }
     setShowCta(true)
   }
 
+  const line = step === 'gift' ? null : STEP_LINE[step]
+
   return (
-    <section className="scene scene-day" onPointerDown={() => setScreenTap((value) => value + 1)}>
+    <section
+      className="scene scene-day"
+      onPointerDown={() => {
+        if (step === 'gift') return
+        setScreenTap((value) => value + 1)
+      }}
+    >
       <Snowfall />
       <div className="scene-stage">
         <GouretteMap />
+        {step === 'gift' ? (
+          <GiftCard
+            title={GOURETTE_GIFT.title}
+            detail={GOURETTE_GIFT.detail}
+            onContinue={giftReady ? advance : undefined}
+          />
+        ) : null}
       </div>
-      <DialogueBox
-        text={GOURETTE_LINES[line]}
-        onAdvance={advance}
-        locked={showCta}
-        screenTap={screenTap}
-      />
+      {line ? (
+        <DialogueBox
+          speaker={line.speaker}
+          text={line.text}
+          onAdvance={advance}
+          locked={showCta}
+          screenTap={screenTap}
+        />
+      ) : (
+        <div className="gift-spacer" />
+      )}
       {showCta ? (
         <PixelButton tone="ruby" onClick={onContinue}>
           ¡VAMOS A ESQUIAR! ▶

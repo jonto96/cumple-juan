@@ -13,6 +13,7 @@ export function IntroScene({ onStart }: IntroSceneProps) {
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
   const last = line >= INTRO_LINES.length - 1
+  const current = INTRO_LINES[line]
 
   const advance = () => {
     if (showCta) return
@@ -33,7 +34,13 @@ export function IntroScene({ onStart }: IntroSceneProps) {
           <p className="intro-sub">29 · 12 · 2026</p>
         </div>
       </div>
-      <DialogueBox text={INTRO_LINES[line]} onAdvance={advance} locked={showCta} screenTap={screenTap} />
+      <DialogueBox
+        speaker={current.speaker}
+        text={current.text}
+        onAdvance={advance}
+        locked={showCta}
+        screenTap={screenTap}
+      />
       {showCta ? <PixelButton onClick={onStart}>EMPEZAR AVENTURA ▶</PixelButton> : null}
     </section>
   )

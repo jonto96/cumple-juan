@@ -5,7 +5,13 @@ import { ConfettiBurst } from '../components/ConfettiBurst'
 import { DialogueBox } from '../components/DialogueBox'
 import { Starfield } from '../components/Starfield'
 import { CANDLE_COUNT, type CandleVisual } from '../pixel/cake'
-import { CANDLE_LINES, CANDLE_TAUNTS } from './script'
+import {
+  CANDLE_JUAN_REACTION,
+  CANDLE_LINES,
+  CANDLE_TAUNTS,
+  CANDLE_WIN_LINE,
+  type DialogueLine,
+} from './script'
 
 type CandlesSceneProps = {
   onCleared: () => void
@@ -20,12 +26,14 @@ export function CandlesScene({ onCleared }: CandlesSceneProps) {
   const [playing, setPlaying] = useState(false)
   const [won, setWon] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
-  const [dialogue, setDialogue] = useState<string>(CANDLE_LINES[0])
+  const [dialogue, setDialogue] = useState<DialogueLine>(CANDLE_LINES[0])
   const [candles, setCandles] = useState<CandleVisual[]>(freshCandles)
   const candlesRef = useRef(candles)
   const trickRef = useRef(false)
   const relightsRef = useRef(0)
   const tauntRef = useRef(0)
+  const juanReactedRef = useRef(false)
+  const juanHoldUntilRef = useRef(0)
   const wonRef = useRef(false)
   const lastBlowRef = useRef<number[]>(Array(CANDLE_COUNT).fill(0))
 
@@ -105,9 +113,15 @@ export function CandlesScene({ onCleared }: CandlesSceneProps) {
             index === pick.index ? { ...candle, lit: true, spark: 10, smoke: 0 } : candle,
           ),
         )
-        const taunt = CANDLE_TAUNTS[tauntRef.current % CANDLE_TAUNTS.length]
-        tauntRef.current += 1
-        setDialogue(taunt)
+        if (!juanReactedRef.current) {
+          juanReactedRef.current = true
+          juanHoldUntilRef.current = Date.now() + 3200
+          setDialogue(CANDLE_JUAN_REACTION)
+        } else if (Date.now() >= juanHoldUntilRef.current) {
+          const taunt = CANDLE_TAUNTS[tauntRef.current % CANDLE_TAUNTS.length]
+          tauntRef.current += 1
+          setDialogue(taunt)
+        }
       }
       const wait = relightsRef.current >= 6 ? 2400 : relightsRef.current >= 3 ? 1800 : 1250
       timer = window.setTimeout(tick, wait)
@@ -122,6 +136,8 @@ export function CandlesScene({ onCleared }: CandlesSceneProps) {
     return () => window.clearTimeout(id)
   }, [won, onCleared])
 
+  const current = won ? CANDLE_WIN_LINE : dialogue
+
   return (
     <section className="scene scene-night" onPointerDown={() => setScreenTap((value) => value + 1)}>
       <Starfield />
@@ -131,7 +147,8 @@ export function CandlesScene({ onCleared }: CandlesSceneProps) {
         <CakeView candles={candles} interactive={playing && !won} onBlow={blow} />
       </div>
       <DialogueBox
-        text={won ? 'Deseo concedido. El primer regalo ya está en camino...' : dialogue}
+        speaker={current.speaker}
+        text={current.text}
         onAdvance={advanceTalk}
         locked={playing || won}
         screenTap={screenTap}

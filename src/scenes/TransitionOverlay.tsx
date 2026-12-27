@@ -22,6 +22,14 @@ export function TransitionOverlay({ kind }: TransitionOverlayProps) {
     )
   }
 
+  if (kind === 'birthday-snow') {
+    return (
+      <div className="transition dawn" aria-live="polite">
+        <Snowfall />
+      </div>
+    )
+  }
+
   return (
     <div className="transition" aria-live="polite">
       <div className="flash" />

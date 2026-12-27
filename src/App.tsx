@@ -6,7 +6,9 @@ import { Chapter2Scene } from './scenes/Chapter2Scene'
 import { GouretteScene } from './scenes/GouretteScene'
 import { IntroScene } from './scenes/IntroScene'
 import {
+  advanceScene,
   beginTransition,
+  clearTransition,
   createInitialGame,
   finishTransition,
   replayAct1,
@@ -16,7 +18,7 @@ import type { GameSnapshot, TransitionKind } from './scenes/types'
 
 const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
   cartridge: 1100,
-  'birthday-snow': 1800,
+  'birthday-snow': 3600,
   chapter: 900,
 }
 
@@ -37,15 +39,29 @@ export default function App() {
       if (event.touches.length > 1) event.preventDefault()
     }
     document.addEventListener('gesturestart', prevent as EventListener)
-    document.addEventListener('touchmove', prevent, { passive: false })
+    const preventScroll = (event: TouchEvent) => {
+      const target = event.target
+      if (target instanceof Element && target.closest('.allow-scroll')) return
+      event.preventDefault()
+    }
+    document.addEventListener('touchmove', preventScroll, { passive: false })
     return () => {
       document.removeEventListener('gesturestart', prevent as EventListener)
-      document.removeEventListener('touchmove', prevent)
+      document.removeEventListener('touchmove', preventScroll)
     }
   }, [])
 
   const startTransition = (kind: Exclude<TransitionKind, 'none'>) => {
     setGame((state) => beginTransition(state, kind))
+    if (kind === 'birthday-snow') {
+      window.setTimeout(() => {
+        setGame((state) => advanceScene(state))
+      }, 2500)
+      window.setTimeout(() => {
+        setGame((state) => clearTransition(state))
+      }, TRANSITION_MS[kind])
+      return
+    }
     window.setTimeout(() => {
       setGame((state) => finishTransition(state))
     }, TRANSITION_MS[kind])
