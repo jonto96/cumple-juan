@@ -5,27 +5,19 @@ type SceneArtProps = {
   alt: string
   posX?: number
   rumble?: boolean
-  fit?: 'cover' | 'contain'
   children?: ReactNode
 }
 
-export function SceneArt({
-  src,
-  alt,
-  posX = 0.5,
-  rumble = false,
-  fit = 'cover',
-  children,
-}: SceneArtProps) {
+export function SceneArt({ src, alt, posX = 0.5, rumble = false, children }: SceneArtProps) {
   return (
     <div className="scene-art-host">
       <div
-        className={`art-layer${rumble ? ' rumble' : ''}${fit === 'contain' ? ' contain' : ''}`}
+        className={`art-layer${rumble ? ' rumble' : ''}`}
         style={{ '--pos-x': String(posX) } as CSSProperties}
       >
         <img src={src} alt={alt} draggable={false} />
-        {children}
       </div>
+      {children ? <div className="art-overlay">{children}</div> : null}
     </div>
   )
 }

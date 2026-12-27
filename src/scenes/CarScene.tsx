@@ -5,6 +5,7 @@ import { DialogueBox } from '../components/DialogueBox'
 import { PixelButton } from '../components/PixelButton'
 import { PixelLink } from '../components/PixelLink'
 import { SceneArt } from '../components/SceneArt'
+import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
 import { CAR_LINES, MAPS_ROUTE_URL } from './script'
 
@@ -34,8 +35,9 @@ export function CarScene({ muted, onContinue }: CarSceneProps) {
       className="scene scene-art car-scene"
       onPointerDown={() => setScreenTap((value) => value + 1)}
     >
-      <SceneArt src={caminoArt} alt="Camino a Gourette" posX={0.34} rumble />
+      <SceneArt src={caminoArt} alt="Camino a Gourette" posX={0.5} rumble />
       <Snowfall />
+      <SceneBadge label="CAMINO A GOURETTE" />
       <div className="scene-ui car-ui">
         <div className="scene-ui-top">
           <CarRadio muted={muted} />

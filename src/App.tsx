@@ -20,7 +20,17 @@ import {
   replayQuest,
 } from './scenes/sceneMachine'
 import { TransitionOverlay } from './scenes/TransitionOverlay'
-import type { GameSnapshot, TransitionKind } from './scenes/types'
+import { SCENE_IDS, type GameSnapshot, type SceneId, type TransitionKind } from './scenes/types'
+
+function createStartingGame(): GameSnapshot {
+  if (import.meta.env.DEV) {
+    const scene = new URLSearchParams(window.location.search).get('scene')
+    if (scene && (SCENE_IDS as readonly string[]).includes(scene)) {
+      return { scene: scene as SceneId, transition: 'none' }
+    }
+  }
+  return createInitialGame()
+}
 
 const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
   cartridge: 1100,
@@ -29,7 +39,7 @@ const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
 }
 
 export default function App() {
-  const [game, setGame] = useState<GameSnapshot>(createInitialGame)
+  const [game, setGame] = useState<GameSnapshot>(createStartingGame)
   const [muted, setMuted] = useState(false)
 
   const unlock = useCallback(() => {

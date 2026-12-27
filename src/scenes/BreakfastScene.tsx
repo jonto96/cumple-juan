@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { retroSynth } from '../audio/synth'
-import breakfastArt from '../assets/desayuno-buffet.webp'
+import breakfast0 from '../assets/desayuno-0.webp'
+import breakfast1 from '../assets/desayuno-1.webp'
+import breakfast2 from '../assets/desayuno-2.webp'
+import breakfast3 from '../assets/desayuno-3.webp'
+import breakfast4 from '../assets/desayuno-4.webp'
+import breakfast5 from '../assets/desayuno-5.webp'
+import { ActionChip } from '../components/ActionChip'
 import { DialogueBox } from '../components/DialogueBox'
-import { FoodSprite } from '../components/FoodSprite'
 import { GiftCard } from '../components/GiftCard'
 import { PixelButton } from '../components/PixelButton'
-import { SceneArt } from '../components/SceneArt'
-import type { FoodKind } from '../pixel/food'
+import { SceneBadge } from '../components/SceneBadge'
 import {
   BREAKFAST_GIFT,
+  BREAKFAST_HINTS,
   BREAKFAST_INTRO,
   BREAKFAST_REACTIONS,
   type DialogueLine,
@@ -18,37 +23,59 @@ type BreakfastSceneProps = {
   onContinue: () => void
 }
 
+type StationId = 'croissants' | 'tostadas' | 'zumos' | 'frutita' | 'cafe'
+
 type Station = {
-  id: FoodKind
+  id: StationId
   label: string
   x: number
   y: number
 }
 
+const FRAMES = [breakfast0, breakfast1, breakfast2, breakfast3, breakfast4, breakfast5]
+
 const STATIONS: Station[] = [
-  { id: 'croissants', label: 'Croissants', x: 18, y: 47 },
-  { id: 'tortilla', label: 'Tortilla', x: 38, y: 45 },
-  { id: 'zumos', label: 'Zumos', x: 58, y: 39 },
-  { id: 'cafe', label: 'Café', x: 74, y: 43 },
+  { id: 'tostadas', label: 'TOSTADAS', x: 5, y: 50.4 },
+  { id: 'croissants', label: 'CROISSANTS', x: 24, y: 43.2 },
+  { id: 'zumos', label: 'ZUMOS', x: 46, y: 35.6 },
+  { id: 'cafe', label: 'CAFÉ', x: 62, y: 41.2 },
+  { id: 'frutita', label: 'FRUTITA', x: 76.2, y: 34.4 },
 ]
 
-const TRAY_SLOTS = [30, 42, 54, 64]
+const ORDER: StationId[] = ['croissants', 'tostadas', 'zumos', 'frutita', 'cafe']
 
 export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
-  const [taken, setTaken] = useState<FoodKind[]>([])
+  const [taken, setTaken] = useState<StationId[]>([])
   const [dialogue, setDialogue] = useState<DialogueLine>(BREAKFAST_INTRO)
   const [showGift, setShowGift] = useState(false)
   const [giftReady, setGiftReady] = useState(false)
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
+  const step = taken.length
+  const nextId = ORDER[step]
 
-  const pick = (id: FoodKind) => {
-    if (taken.includes(id) || showGift) return
+  useEffect(() => {
+    FRAMES.forEach((src) => {
+      const image = new Image()
+      image.src = src
+    })
+  }, [])
+
+  const pick = (id: StationId) => {
+    if (taken.includes(id) || showGift || showCta) return
+    if (id !== nextId) {
+      retroSynth.play('block')
+      setDialogue({
+        speaker: 'JON',
+        text: BREAKFAST_HINTS[nextId ?? 'cafe'],
+      })
+      return
+    }
     retroSynth.play('pickup')
     const next = [...taken, id]
     setTaken(next)
     setDialogue(BREAKFAST_REACTIONS[id])
-    if (next.length === STATIONS.length) {
+    if (next.length === ORDER.length) {
       window.setTimeout(() => {
         retroSynth.play('fanfare')
         setShowGift(true)
@@ -71,37 +98,43 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
         setScreenTap((value) => value + 1)
       }}
     >
-      <SceneArt src={breakfastArt} alt="Desayuno buffet Lou Sarri" posX={0.3}>
-        {STATIONS.map((station) => {
-          const collected = taken.includes(station.id)
-          return (
-            <button
-              key={station.id}
-              type="button"
-              className={`buffet-hotspot${collected ? ' taken' : ''}`}
-              style={{ left: `${station.x}%`, top: `${station.y}%` }}
-              aria-label={station.label}
-              disabled={collected || showGift}
-              onPointerDown={(event) => {
-                event.stopPropagation()
-                pick(station.id)
-              }}
-            >
-              <span className="hotspot-pulse" />
-              {collected ? <span className="hotspot-check">✓</span> : null}
-            </button>
-          )
-        })}
-        {taken.map((id, index) => (
-          <div
-            key={id}
-            className="tray-food"
-            style={{ left: `${TRAY_SLOTS[index] ?? 50}%`, top: '73%' }}
-          >
-            <FoodSprite kind={id} />
+      <div className="scene-art-host">
+        <div
+          className="art-layer breakfast-frames"
+          style={{ '--pos-x': '0.32' } as CSSProperties}
+        >
+          {FRAMES.map((src, index) => (
+            <img
+              key={src}
+              src={src}
+              alt={index === step ? 'Desayuno buffet Lou Sarri' : ''}
+              draggable={false}
+              className={index === Math.min(step, FRAMES.length - 1) ? 'is-active' : ''}
+            />
+          ))}
+        </div>
+        {!showGift && !showCta ? (
+          <div className="art-overlay">
+            {STATIONS.map((station) => {
+              const collected = taken.includes(station.id)
+              return (
+                <ActionChip
+                  key={station.id}
+                  className="breakfast-chip"
+                  label={station.label}
+                  done={collected}
+                  next={station.id === nextId}
+                  disabled={collected}
+                  style={{ left: `${station.x}%`, top: `${station.y}%` }}
+                  onPress={() => pick(station.id)}
+                />
+              )
+            })}
           </div>
-        ))}
-      </SceneArt>
+        ) : null}
+      </div>
+
+      <SceneBadge label="DESAYUNO BUFFET · LOU SARRI" />
 
       <div className="scene-ui">
         <div className="scene-ui-top" />
