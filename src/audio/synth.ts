@@ -1,4 +1,10 @@
-export type SfxName = 'blip' | 'blow' | 'spark' | 'fanfare' | 'click'
+export type SfxName = 'blip' | 'blow' | 'spark' | 'fanfare' | 'click' | 'pickup' | 'error' | 'key'
+
+export type ChiptuneSong = {
+  bpm: number
+  melody: number[]
+  bass: number[]
+}
 
 type AudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext
@@ -9,6 +15,11 @@ class RetroSynth {
   private master: GainNode | null = null
   private unlocked = false
   muted = false
+
+  getAudio(): { ctx: AudioContext; master: GainNode } | null {
+    if (!this.ctx || !this.master) return null
+    return { ctx: this.ctx, master: this.master }
+  }
 
   async unlock(): Promise<void> {
     const ctx = this.ensureContext()
@@ -56,7 +67,38 @@ class RetroSynth {
       case 'fanfare':
         this.fanfare(ctx, master)
         break
+      case 'pickup':
+        this.tone(ctx, master, 660, 0.07, 'square', 0.06)
+        this.tone(ctx, master, 990, 0.1, 'square', 0.055, 0.06)
+        break
+      case 'error':
+        this.tone(ctx, master, 180, 0.12, 'square', 0.08)
+        this.tone(ctx, master, 140, 0.16, 'square', 0.07, 0.1)
+        break
+      case 'key':
+        this.tone(ctx, master, 740, 0.045, 'square', 0.055)
+        break
     }
+  }
+
+  playChiptune(song: ChiptuneSong): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    return this.startLoop(audio.ctx, audio.master, song, 0.045, 0.035)
+  }
+
+  playRestLoop(): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    const song: ChiptuneSong = {
+      bpm: 72,
+      melody: [
+        261.63, 329.63, 392.0, 523.25, 392.0, 329.63, 293.66, 261.63, 349.23, 440.0, 523.25, 440.0,
+        392.0, 329.63, 293.66, 261.63,
+      ],
+      bass: [130.81, 0, 164.81, 0, 196.0, 0, 164.81, 0, 174.61, 0, 220.0, 0, 196.0, 0, 130.81, 0],
+    }
+    return this.startLoop(audio.ctx, audio.master, song, 0.035, 0.028)
   }
 
   private ensureContext(): AudioContext {
@@ -122,6 +164,70 @@ class RetroSynth {
     notes.forEach((freq, index) => {
       this.tone(ctx, dest, freq, 0.16, 'square', 0.07, index * 0.14)
     })
+  }
+
+  private startLoop(
+    ctx: AudioContext,
+    dest: AudioNode,
+    song: ChiptuneSong,
+    melodyVol: number,
+    bassVol: number,
+  ): () => void {
+    const stepDur = 60 / song.bpm / 2
+    let step = 0
+    let nextTime = ctx.currentTime + 0.04
+    let timer = 0
+    let stopped = false
+
+    const tick = () => {
+      if (stopped) return
+      if (ctx.state !== 'running') {
+        timer = window.setTimeout(tick, 80)
+        return
+      }
+      if (nextTime < ctx.currentTime - 0.25) {
+        nextTime = ctx.currentTime + 0.04
+      }
+      let scheduled = 0
+      while (nextTime < ctx.currentTime + 0.18 && scheduled < 8) {
+        const melody = song.melody[step % song.melody.length] ?? 0
+        const bass = song.bass[step % song.bass.length] ?? 0
+        if (melody > 0) this.toneAt(ctx, dest, melody, nextTime, stepDur * 0.9, 'square', melodyVol)
+        if (bass > 0) this.toneAt(ctx, dest, bass, nextTime, stepDur * 0.95, 'triangle', bassVol)
+        nextTime += stepDur
+        step += 1
+        scheduled += 1
+      }
+      timer = window.setTimeout(tick, 40)
+    }
+
+    tick()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
+  }
+
+  private toneAt(
+    ctx: AudioContext,
+    dest: AudioNode,
+    freq: number,
+    start: number,
+    duration: number,
+    type: OscillatorType,
+    volume: number,
+  ): void {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, start)
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.01)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+    osc.connect(gain)
+    gain.connect(dest)
+    osc.start(start)
+    osc.stop(start + duration + 0.02)
   }
 }
 

@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { retroSynth } from './audio/synth'
 import { MuteButton } from './components/MuteButton'
+import { BreakfastScene } from './scenes/BreakfastScene'
 import { CandlesScene } from './scenes/CandlesScene'
-import { Chapter2Scene } from './scenes/Chapter2Scene'
+import { CarScene } from './scenes/CarScene'
+import { Chapter3Scene } from './scenes/Chapter3Scene'
+import { ForfaitsScene } from './scenes/ForfaitsScene'
 import { GouretteScene } from './scenes/GouretteScene'
+import { HotelScene } from './scenes/HotelScene'
 import { IntroScene } from './scenes/IntroScene'
 import {
   advanceScene,
@@ -11,7 +15,7 @@ import {
   clearTransition,
   createInitialGame,
   finishTransition,
-  replayAct1,
+  replayQuest,
 } from './scenes/sceneMachine'
 import { TransitionOverlay } from './scenes/TransitionOverlay'
 import type { GameSnapshot, TransitionKind } from './scenes/types'
@@ -84,7 +88,21 @@ export default function App() {
         {game.scene === 'gourette' ? (
           <GouretteScene onContinue={() => startTransition('chapter')} />
         ) : null}
-        {game.scene === 'chapter2' ? <Chapter2Scene onReplay={() => setGame(replayAct1())} /> : null}
+        {game.scene === 'car' ? (
+          <CarScene muted={muted} onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'hotel' ? (
+          <HotelScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'breakfast' ? (
+          <BreakfastScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'forfaits' ? (
+          <ForfaitsScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'chapter3' ? (
+          <Chapter3Scene onReplay={() => setGame(replayQuest())} />
+        ) : null}
         <TransitionOverlay kind={game.transition} />
       </div>
     </div>

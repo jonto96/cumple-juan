@@ -4,9 +4,10 @@ type Flake = { x: number; y: number; speed: number; size: number }
 
 type SnowfallProps = {
   dense?: boolean
+  soft?: boolean
 }
 
-export function Snowfall({ dense = false }: SnowfallProps) {
+export function Snowfall({ dense = false, soft = false }: SnowfallProps) {
   const ref = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export function Snowfall({ dense = false }: SnowfallProps) {
     const flakes: Flake[] = Array.from({ length: count }, (_, i) => ({
       x: (i * 37) % 390,
       y: (i * 53) % 844,
-      speed: 0.6 + (i % 4) * 0.35,
+      speed: (soft ? 0.28 : 0.6) + (i % 4) * (soft ? 0.16 : 0.35),
       size: i % 6 === 0 ? 3 : 2,
     }))
 
@@ -33,7 +34,7 @@ export function Snowfall({ dense = false }: SnowfallProps) {
         canvas.height = height
       }
       ctx.clearRect(0, 0, width, height)
-      ctx.fillStyle = '#ffffff'
+      ctx.fillStyle = soft ? 'rgba(255,255,255,0.72)' : '#ffffff'
       flakes.forEach((flake) => {
         flake.y += flake.speed
         flake.x += Math.sin(flake.y / 18) * 0.3
@@ -47,7 +48,7 @@ export function Snowfall({ dense = false }: SnowfallProps) {
     }
     raf = window.requestAnimationFrame(draw)
     return () => window.cancelAnimationFrame(raf)
-  }, [dense])
+  }, [dense, soft])
 
   return <canvas ref={ref} className="overlay-fx" aria-hidden="true" />
 }
