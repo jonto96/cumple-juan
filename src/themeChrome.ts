@@ -7,6 +7,6 @@ export function setChromeTheme(hex: string) {
   })
   document.documentElement.style.backgroundColor = hex
   document.body.style.backgroundColor = hex
-  document.body.classList.toggle('theme-night', hex === CHROME_NIGHT)
-  document.body.classList.toggle('theme-day', hex !== CHROME_NIGHT)
+  document.body.classList.toggle('theme-day', hex === CHROME_DAY)
+  document.body.classList.toggle('theme-night', hex !== CHROME_DAY)
 }

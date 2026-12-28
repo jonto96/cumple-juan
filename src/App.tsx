@@ -128,9 +128,25 @@ export default function App() {
   }, [game.scene])
 
   useEffect(() => {
+    // IntroScene uses pure black (#000); match chrome so iOS PWA gap isn't navy.
+    if (game.scene === 'intro') {
+      setChromeTheme('#000000')
+      return
+    }
     const night = NIGHT_THEME_SCENES.includes(game.scene)
     setChromeTheme(night ? CHROME_NIGHT : CHROME_DAY)
   }, [game.scene])
+
+  useEffect(() => {
+    const resetViewport = () => {
+      window.scrollTo(0, 0)
+    }
+    resetViewport()
+    window.addEventListener('pageshow', resetViewport)
+    return () => {
+      window.removeEventListener('pageshow', resetViewport)
+    }
+  }, [])
 
   useEffect(() => {
     const inFinale = FINALE_RADIO_SCENES.includes(game.scene)
