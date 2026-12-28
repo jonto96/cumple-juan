@@ -39,15 +39,29 @@ const REQUIRED: GearId[] = ['botas', 'esquis', 'bastones']
 
 export function RentalScene({ onContinue }: RentalSceneProps) {
   const [taken, setTaken] = useState<GearId[]>([])
-  const [dialogue, setDialogue] = useState<DialogueLine>(RENTAL_INTRO)
+  const [introIndex, setIntroIndex] = useState(0)
+  const [introDone, setIntroDone] = useState(false)
+  const [dialogue, setDialogue] = useState<DialogueLine>(RENTAL_INTRO[0])
   const [showGift, setShowGift] = useState(false)
   const [giftReady, setGiftReady] = useState(false)
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
   const [helmetShake, setHelmetShake] = useState(false)
 
+  const advanceIntro = () => {
+    if (introDone) return
+    if (introIndex < RENTAL_INTRO.length - 1) {
+      const next = introIndex + 1
+      setIntroIndex(next)
+      setDialogue(RENTAL_INTRO[next])
+      return
+    }
+    setIntroDone(true)
+  }
+
   const pick = (id: Hotspot['id']) => {
     if (showGift || showCta) return
+    if (!introDone) setIntroDone(true)
     if (id === 'cascos') {
       retroSynth.play('block')
       setDialogue(RENTAL_HELMET)
@@ -121,8 +135,8 @@ export function RentalScene({ onContinue }: RentalSceneProps) {
           <DialogueBox
             speaker={dialogue.speaker}
             text={dialogue.text}
-            onAdvance={() => undefined}
-            locked
+            onAdvance={advanceIntro}
+            locked={introDone}
             screenTap={screenTap}
           />
         )}
