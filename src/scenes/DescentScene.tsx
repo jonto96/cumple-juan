@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { preloadDescentAlbum } from '../assets/preload'
 import { retroSynth } from '../audio/synth'
 import slopeArt from '../assets/pista-descenso.webp'
 import summitArt from '../assets/cumbre-pene-blanque.webp'
@@ -33,6 +34,10 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const retryTimerRef = useRef<number>(0)
   const retryingRef = useRef(false)
+
+  useEffect(() => {
+    preloadDescentAlbum()
+  }, [])
 
   const restartRun = () => {
     window.clearTimeout(retryTimerRef.current)

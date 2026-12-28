@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { preloadImage } from '../assets/preload'
 import { retroSynth } from '../audio/synth'
 import { PixelButton } from '../components/PixelButton'
 import { TRAVEL_ALBUMS } from '../data/finalMemories'
@@ -27,10 +28,16 @@ export function FinaleAlbumsScene({ onContinue }: FinaleAlbumsSceneProps) {
     setPhotoIndex((value) => (value + delta + album.photos.length) % album.photos.length)
   }
 
+  useEffect(() => {
+    if (!album) return
+    const next = album.photos[(photoIndex + 1) % album.photos.length]
+    if (next) preloadImage(next.imageUrl)
+  }, [album, photoIndex])
+
   if (!album || !photo) return null
 
   return (
-    <FinaleChrome badge="ÁLBUMES · VIAJES 2026">
+    <FinaleChrome badge="ÁLBUMES · 10 VIAJES">
       <div className="album-pills" role="tablist" aria-label="Álbumes de viajes">
         {TRAVEL_ALBUMS.map((item, index) => (
           <button
@@ -41,7 +48,6 @@ export function FinaleAlbumsScene({ onContinue }: FinaleAlbumsSceneProps) {
             className={`album-pill${index === albumIndex ? ' is-active' : ''}`}
             onClick={() => selectAlbum(index)}
           >
-            <span className="album-pill-mark">❄</span>
             {item.title}
           </button>
         ))}
@@ -49,10 +55,10 @@ export function FinaleAlbumsScene({ onContinue }: FinaleAlbumsSceneProps) {
 
       <article className="polaroid-card">
         <p className="memory-kicker">✦ {album.title.toUpperCase()} ✦</p>
-        <h2 className="album-title">{album.location}</h2>
-        <p className="album-meta">
-          {album.date} · {album.summary}
-        </p>
+        <h2 className="album-title">
+          {album.date} · {album.location}
+        </h2>
+        <p className="album-meta">{album.summary}</p>
         <div
           className="polaroid-frame"
           onPointerDown={(event) => {
