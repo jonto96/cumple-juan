@@ -79,6 +79,13 @@ class RetroSynth {
     return this.ctx?.state === 'running'
   }
 
+  pauseForBackground(): void {
+    const ctx = this.ctx
+    if (ctx && ctx.state === 'running') {
+      void ctx.suspend()
+    }
+  }
+
   restoreAfterBackground(): void {
     setIosPlaybackSessionType()
     const ctx = this.ctx
@@ -185,6 +192,111 @@ class RetroSynth {
       bass: [130.81, 0, 164.81, 0, 196.0, 0, 164.81, 0, 174.61, 0, 220.0, 0, 196.0, 0, 130.81, 0],
     }
     return this.startLoop(audio.ctx, audio.master, song, 0.035, 0.028)
+  }
+
+  /** Cheerful looping chiptune for the Gourette map minigame vibe. */
+  playMinigameLoop(): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    const song: ChiptuneSong = {
+      bpm: 156,
+      melody: [
+        523.25, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0, 523.25, 659.25, 783.99, 880.0, 783.99,
+        659.25, 587.33, 523.25, 392.0, 440.0, 523.25, 659.25, 523.25, 587.33, 659.25, 783.99, 659.25,
+        523.25, 440.0, 392.0, 440.0, 523.25, 587.33, 659.25, 523.25,
+      ],
+      bass: [
+        130.81, 130.81, 196.0, 196.0, 146.83, 146.83, 220.0, 220.0, 164.81, 164.81, 246.94, 246.94,
+        174.61, 174.61, 261.63, 196.0, 130.81, 130.81, 196.0, 196.0, 146.83, 146.83, 220.0, 220.0,
+        164.81, 164.81, 196.0, 196.0, 130.81, 174.61, 196.0, 130.81,
+      ],
+    }
+    return this.startLoop(audio.ctx, audio.master, song, 0.04, 0.03)
+  }
+
+  /** Same cheerful map theme used in GouretteScene. */
+  playMapTheme(): () => void {
+    return this.playMinigameLoop()
+  }
+
+  /** Calm, joyful chiptune for the last night at Lou Sarri. */
+  playClosingTheme(): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    const song: ChiptuneSong = {
+      bpm: 92,
+      melody: [
+        392.0, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0, 349.23, 392.0, 523.25, 659.25, 587.33,
+        523.25, 440.0, 392.0, 329.63, 349.23, 392.0, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63,
+        392.0, 440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0,
+      ],
+      bass: [
+        196.0, 0, 261.63, 0, 220.0, 0, 174.61, 0, 196.0, 0, 261.63, 0, 220.0, 0, 164.81, 0, 174.61,
+        0, 196.0, 0, 220.0, 0, 174.61, 0, 196.0, 0, 261.63, 0, 220.0, 0, 196.0, 0,
+      ],
+    }
+    return this.startLoop(audio.ctx, audio.master, song, 0.032, 0.024)
+  }
+
+  /** Soft station crowd / cheerful slope ambience. */
+  playStationAmbience(): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    const { ctx, master } = audio
+    let stopped = false
+    let timer = 0
+
+    const burst = () => {
+      if (stopped || this.muted) return
+      if (ctx.state !== 'running') {
+        timer = window.setTimeout(burst, 200)
+        return
+      }
+      const now = ctx.currentTime
+      // Soft crowd wash
+      this.noise(ctx, master, 0.35 + Math.random() * 0.25, 0.028 + Math.random() * 0.012)
+      // Occasional cheerful blips like distant laughs / calls
+      if (Math.random() > 0.35) {
+        const freq = 520 + Math.random() * 480
+        this.tone(ctx, master, freq, 0.08, 'triangle', 0.018, 0.04)
+        this.tone(ctx, master, freq * 1.25, 0.06, 'triangle', 0.012, 0.1)
+      }
+      timer = window.setTimeout(burst, 420 + Math.random() * 520)
+      void now
+    }
+
+    burst()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
+  }
+
+  /** Soft chairlift cable / machinery loop. */
+  playChairliftAmbience(): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    const { ctx, master } = audio
+    let stopped = false
+    let timer = 0
+
+    const tick = () => {
+      if (stopped || this.muted) return
+      if (ctx.state !== 'running') {
+        timer = window.setTimeout(tick, 200)
+        return
+      }
+      this.noise(ctx, master, 0.22, 0.04)
+      this.tone(ctx, master, 90 + Math.random() * 30, 0.2, 'sawtooth', 0.018)
+      this.tone(ctx, master, 140 + Math.random() * 40, 0.12, 'triangle', 0.012, 0.08)
+      timer = window.setTimeout(tick, 280 + Math.random() * 180)
+    }
+
+    tick()
+    return () => {
+      stopped = true
+      window.clearTimeout(timer)
+    }
   }
 
   private ensureContext(): AudioContext {

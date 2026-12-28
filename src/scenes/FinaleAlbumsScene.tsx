@@ -72,12 +72,16 @@ export function FinaleAlbumsScene({ onContinue }: FinaleAlbumsSceneProps) {
             if (delta < -36) goPhoto(1)
           }}
         >
-          <img src={photo.imageUrl} alt={photo.alt} draggable={false} />
+          <div className="polaroid-photo">
+            <img src={photo.imageUrl} alt={photo.alt} draggable={false} />
+          </div>
+          <div className="polaroid-footer">
+            <p className="memory-caption">{photo.caption}</p>
+            <p className="memory-count">
+              {photoIndex + 1}/{album.photos.length}
+            </p>
+          </div>
         </div>
-        <p className="memory-count">
-          {photoIndex + 1}/{album.photos.length}
-        </p>
-        <p className="memory-caption">{photo.caption}</p>
         <div className="memory-nav">
           <button type="button" className="memory-btn" onClick={() => goPhoto(-1)}>
             ◀ ANT

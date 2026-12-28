@@ -1,8 +1,10 @@
-const RUN_MS = 12000
+const GOAL_METERS = 600
 const PISTE_LEFT = 0.27
 const PISTE_RIGHT = 0.73
 const SKIER_Y_RATIO = 0.74
 const TRACK_HALF_GAP_RATIO = 0.25
+/** Scroll units → displayed meters. Tuned so a clean run reaches ~600 m. */
+const METERS_PER_SCROLL = 0.145
 
 type ObstacleKind = 'pine' | 'rock' | 'snowman'
 
@@ -13,7 +15,6 @@ type Obstacle = {
   w: number
   h: number
   hit: boolean
-  finale: boolean
 }
 
 type Flake = { x: number; y: number; speed: number }
@@ -40,8 +41,13 @@ export type SkiRunHandle = {
 
 type SkiRunOptions = {
   backgroundSrc: string
-  onCrash: (kind: SkiCrashKind) => void
+  onCrash: (kind: SkiCrashKind, meters: number) => void
+  onMeters?: (meters: number, goal: number) => void
+  onGoal?: () => void
+  goalMeters?: number
 }
+
+export const DESCENT_GOAL_METERS = GOAL_METERS
 
 const SPRITE_SRC = {
   pine: `${import.meta.env.BASE_URL}assets/ski-pine.webp`,
@@ -57,6 +63,34 @@ function clamp(value: number, min: number, max: number): number {
 function smoothstep(value: number): number {
   const t = clamp(value, 0, 1)
   return t * t * (3 - 2 * t)
+}
+
+/** Post-goal runway (m past meta) over which speed/spawns keep ramping gently. */
+const POST_GOAL_RAMP_METERS = 1600
+
+/** Soft log ramp 0→1 — front-loaded a little, never a cliff. */
+function logRamp(t: number): number {
+  const x = clamp(t, 0, 1)
+  return Math.log1p(x * 12) / Math.log1p(12)
+}
+
+function scrollSpeed(meters: number, goalMeters: number, goalReached: boolean): number {
+  // 0→meta: ~2.35 → ~4.5
+  const pre = 2.35 + 2.15 * smoothstep(meters / Math.max(1, goalMeters))
+  if (!goalReached) return pre
+  const overGoal = Math.max(0, meters - goalMeters)
+  // meta→~2200 m: ~4.5 → ~8.7 (skilled runs can clear 1000–2000 m+)
+  return pre + logRamp(overGoal / POST_GOAL_RAMP_METERS) * 4.2
+}
+
+function obstacleSpawnInterval(meters: number, goalMeters: number, goalReached: boolean): number {
+  if (!goalReached) {
+    // 0→meta: 1200 → 540 ms
+    return 1200 - smoothstep(meters / Math.max(1, goalMeters)) * 660
+  }
+  const overGoal = Math.max(0, meters - goalMeters)
+  // meta→~2200 m: 540 → 290 ms (never walls / stacked spawns)
+  return Math.max(290, 540 - logRamp(overGoal / POST_GOAL_RAMP_METERS) * 250)
 }
 
 function loadImage(src: string): HTMLImageElement {
@@ -179,8 +213,13 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   let crashNotified = false
   let spawnAcc = 0
   let distance = 0
-  let finaleSpawned = false
+  let meters = 0
+  let goalReached = false
+  let finishLineY: number | null = null
+  let finishFlash = 0
   let tracksCut = false
+  const goalMeters = options.goalMeters ?? GOAL_METERS
+  options.onMeters?.(0, goalMeters)
 
   const obstacles: Obstacle[] = []
   const particles: Particle[] = []
@@ -199,11 +238,10 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
 
   const skierY = () => cssH * SKIER_Y_RATIO
 
-  const obstacleSize = (kind: ObstacleKind, finale = false): SpriteSize => {
+  const obstacleSize = (kind: ObstacleKind): SpriteSize => {
     const unit = cssW / 390
     if (kind === 'pine') return { w: 68 * unit, h: 110 * unit }
     if (kind === 'rock') return { w: 86 * unit, h: 56 * unit }
-    if (finale) return { w: 118 * unit, h: 154 * unit }
     return { w: 74 * unit, h: 98 * unit }
   }
 
@@ -234,31 +272,55 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   resize()
   window.addEventListener('resize', resize)
 
-  const spawn = (kind: ObstacleKind, x: number, y: number, w: number, h: number, finale = false) => {
-    obstacles.push({ kind, x, y, w, h, hit: false, finale })
+  const spawn = (kind: ObstacleKind, x: number, y: number, w: number, h: number) => {
+    obstacles.push({ kind, x, y, w, h, hit: false })
   }
 
   const spawnWave = () => {
-    const { left, width } = pisteBounds()
+    const { left, right, width } = pisteBounds()
+    const margin = 4
     const roll = Math.random()
     const kind: ObstacleKind = roll < 0.4 ? 'pine' : roll < 0.74 ? 'rock' : 'snowman'
     const size = obstacleSize(kind)
-    const maxX = left + width - size.w - 4
-    const x = left + 4 + Math.random() * Math.max(8, maxX - (left + 4))
+    const minX = left + margin
+    const maxX = right - size.w - margin
+    const x = minX + Math.random() * Math.max(8, maxX - minX)
     spawn(kind, x, -size.h - 16, size.w, size.h)
-  }
 
-  const spawnFinale = () => {
-    const { left, width } = pisteBounds()
-    const pine = obstacleSize('pine')
-    const snowmanH = obstacleSize('snowman', true).h
-    const snowmanW = width * 0.92
-    spawn('pine', left - pine.w * 0.35, -pine.h - 28, pine.w, pine.h, true)
-    spawn('pine', left + 8, -pine.h - 46, pine.w, pine.h, true)
-    spawn('pine', left + width - pine.w - 8, -pine.h - 40, pine.w, pine.h, true)
-    spawn('pine', left + width - pine.w * 0.55, -pine.h - 22, pine.w, pine.h, true)
-    spawn('snowman', left + (width - snowmanW) / 2, -snowmanH - 168, snowmanW, snowmanH, true)
-    finaleSpawned = true
+    // Occasional second obstacle post-meta: always leave a gap wider than the skier.
+    if (goalReached && Math.random() > 0.58) {
+      const kind2: ObstacleKind = Math.random() > 0.5 ? 'rock' : 'pine'
+      const size2 = obstacleSize(kind2)
+      const maxX2 = right - size2.w - margin
+      const minGap = skierSize().w * 1.45
+      if (size.w + size2.w + minGap + margin * 2 > width) {
+        // Piste too tight for a same-band pair — drop the second obstacle lower.
+        const x2 = minX + Math.random() * Math.max(8, maxX2 - minX)
+        spawn(kind2, x2, -size2.h - 16 - Math.max(size.h, size2.h) - 56, size2.w, size2.h)
+        return
+      }
+
+      const preferRight = x + size.w / 2 < left + width / 2
+      let x2 = preferRight
+        ? clamp(x + size.w + minGap, minX, maxX2)
+        : clamp(x - minGap - size2.w, minX, maxX2)
+      let gap =
+        x2 >= x + size.w ? x2 - (x + size.w) : x >= x2 + size2.w ? x - (x2 + size2.w) : 0
+
+      if (gap < minGap) {
+        x2 = preferRight
+          ? clamp(x - minGap - size2.w, minX, maxX2)
+          : clamp(x + size.w + minGap, minX, maxX2)
+        gap = x2 >= x + size.w ? x2 - (x + size.w) : x >= x2 + size2.w ? x - (x2 + size2.w) : 0
+      }
+
+      if (gap >= minGap) {
+        spawn(kind2, x2, -size2.h - 22, size2.w, size2.h)
+      } else {
+        // No fair horizontal corridor — stagger vertically instead of walling the piste.
+        spawn(kind2, x2, -size2.h - 16 - Math.max(size.h, size2.h) - 56, size2.w, size2.h)
+      }
+    }
   }
 
   const pointerToX = (event: PointerEvent) => {
@@ -450,10 +512,13 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     last = now
     if (!crashed) elapsed += dt
 
-    const speed = crashed ? 0 : 2.4 + Math.min(1.4, elapsed / 9000)
+    const speed = crashed ? 0 : scrollSpeed(meters, goalMeters, goalReached)
     const prevDistance = distance
     distance += speed * (dt / 16) * (cssH / 320)
     const travel = distance - prevDistance
+    const prevMeters = meters
+    meters = Math.floor(distance * METERS_PER_SCROLL)
+    if (meters !== prevMeters) options.onMeters?.(meters, goalMeters)
 
     const { left, right } = pisteBounds()
     const skierMin = left + 16
@@ -461,20 +526,32 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     const sy = skierY()
 
     if (!crashed) {
-      if (holding === 'left') targetX -= 3.2
-      if (holding === 'right') targetX += 3.2
+      // Keep lateral agility ahead of vertical speed so high-m runs stay dodgeable.
+      const lateralBoost = 1 + Math.min(0.9, Math.max(0, speed - 2.35) / 6.5)
+      if (holding === 'left') targetX -= 3.2 * lateralBoost
+      if (holding === 'right') targetX += 3.2 * lateralBoost
       const prev = skierX
-      skierX += (clamp(targetX, skierMin, skierMax) - skierX) * 0.28
+      skierX += (clamp(targetX, skierMin, skierMax) - skierX) * Math.min(0.44, 0.28 * lateralBoost)
       lean = skierX - prev
 
+      if (!goalReached && meters >= goalMeters) {
+        goalReached = true
+        finishLineY = sy - cssH * 0.18
+        finishFlash = 1
+        options.onGoal?.()
+      }
+
+      const spawnInterval = obstacleSpawnInterval(meters, goalMeters, goalReached)
       spawnAcc += dt
-      if (elapsed > 1500 && elapsed < RUN_MS - 900 && spawnAcc > 1180) {
+      if (elapsed > 900 && spawnAcc > spawnInterval) {
         spawnAcc = 0
         spawnWave()
       }
-      if (elapsed >= RUN_MS && !finaleSpawned) {
-        spawnFinale()
-      }
+    }
+
+    if (finishLineY != null) {
+      finishLineY += travel
+      if (finishFlash > 0) finishFlash = Math.max(0, finishFlash - dt / 900)
     }
 
     for (const point of tracks) {
@@ -490,17 +567,6 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
       if (obstacles[index].y > cssH + 80) obstacles.splice(index, 1)
     }
 
-    const finaleSnowman = obstacles.find((obstacle) => obstacle.finale && obstacle.kind === 'snowman')
-    const finaleReached = Boolean(
-      finaleSnowman && finaleSnowman.y + finaleSnowman.h * 0.62 >= sy - skierSize().h * 0.12,
-    )
-    if (!crashed && finaleReached) {
-      crashed = true
-      crashAt = now
-      burstCrash(skierX, sy)
-      cutTracksWithSnow(skierX, skiBaseY())
-      options.onCrash('finale')
-    }
     if (!crashed) {
       for (const obstacle of obstacles) {
         if (obstacle.hit) continue
@@ -510,10 +576,10 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
         crashAt = now
         burstCrash(skierX, sy)
         cutTracksWithSnow(skierX, skiBaseY())
-        if (obstacle.finale || (obstacle.kind === 'snowman' && finaleSpawned)) {
-          options.onCrash('finale')
+        if (goalReached) {
+          options.onCrash('finale', meters)
         } else if (obstacle.kind === 'pine' || obstacle.kind === 'rock' || obstacle.kind === 'snowman') {
-          options.onCrash(obstacle.kind)
+          options.onCrash(obstacle.kind, meters)
         }
         break
       }
@@ -525,6 +591,33 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
 
     ctx.imageSmoothingEnabled = false
     drawBackground(distance)
+
+    if (finishLineY != null && finishLineY < cssH + 40 && finishLineY > -40) {
+      const { left, right, width } = pisteBounds()
+      const y = finishLineY
+      ctx.save()
+      ctx.fillStyle = finishFlash > 0 ? `rgba(254, 187, 48, ${0.35 + finishFlash * 0.45})` : 'rgba(255,255,255,0.85)'
+      ctx.fillRect(left, y - 3, width, 8)
+      const stripe = Math.max(10, width / 14)
+      for (let x = left; x < right; x += stripe * 2) {
+        ctx.fillStyle = '#1b1f2a'
+        ctx.fillRect(x, y - 3, stripe, 8)
+      }
+      ctx.fillStyle = '#febb30'
+      ctx.font = `bold ${Math.round(cssW * 0.045)}px monospace`
+      ctx.textAlign = 'center'
+      ctx.fillText('★ META ★', (left + right) / 2, y - 10)
+      if (finishFlash > 0) {
+        ctx.globalAlpha = finishFlash
+        ctx.strokeStyle = '#fff6c8'
+        ctx.lineWidth = 3
+        ctx.beginPath()
+        ctx.arc((left + right) / 2, y, 28 + (1 - finishFlash) * 40, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.globalAlpha = 1
+      }
+      ctx.restore()
+    }
 
     const ordered = obstacles
       .filter((obstacle) => obstacle.y < cssH + 40 && obstacle.y + obstacle.h > -40)
@@ -554,7 +647,7 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
       canvas.dataset.skierX = String(Math.round(skierX))
       canvas.dataset.skierY = String(Math.round(sy))
       canvas.dataset.elapsed = String(Math.round(elapsed))
-      canvas.dataset.finale = finaleSpawned ? '1' : '0'
+      canvas.dataset.finale = goalReached ? '1' : '0'
       canvas.dataset.scroll = String(Math.round(distance))
       canvas.dataset.scrollDir = 'down'
       canvas.dataset.tracks = String(tracks.length)

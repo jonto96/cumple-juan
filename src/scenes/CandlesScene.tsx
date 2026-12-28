@@ -103,19 +103,21 @@ export function CandlesScene({ onCleared }: CandlesSceneProps) {
       const now = Date.now()
       const extinguished = candlesRef.current
         .map((candle, index) => ({ candle, index }))
-        .filter(({ candle, index }) => !candle.lit && now - lastBlowRef.current[index] > 700)
+        .filter(({ candle, index }) => !candle.lit && now - lastBlowRef.current[index] > 320)
       if (extinguished.length > 0) {
-        const pick = extinguished[Math.floor(Math.random() * extinguished.length)]
+        const count = Math.min(extinguished.length, relightsRef.current >= 4 ? 3 : relightsRef.current >= 2 ? 2 : 1)
+        const picks = [...extinguished].sort(() => Math.random() - 0.5).slice(0, count)
+        const pickSet = new Set(picks.map((item) => item.index))
         retroSynth.play('spark')
-        relightsRef.current += 1
+        relightsRef.current += picks.length
         setCandles((prev) =>
           prev.map((candle, index) =>
-            index === pick.index ? { ...candle, lit: true, spark: 10, smoke: 0 } : candle,
+            pickSet.has(index) ? { ...candle, lit: true, spark: 10, smoke: 0 } : candle,
           ),
         )
         if (!juanReactedRef.current) {
           juanReactedRef.current = true
-          juanHoldUntilRef.current = Date.now() + 3200
+          juanHoldUntilRef.current = Date.now() + 2800
           setDialogue(CANDLE_JUAN_REACTION)
         } else if (Date.now() >= juanHoldUntilRef.current) {
           const taunt = CANDLE_TAUNTS[tauntRef.current % CANDLE_TAUNTS.length]
@@ -123,10 +125,10 @@ export function CandlesScene({ onCleared }: CandlesSceneProps) {
           setDialogue(taunt)
         }
       }
-      const wait = relightsRef.current >= 6 ? 2400 : relightsRef.current >= 3 ? 1800 : 1250
+      const wait = relightsRef.current >= 8 ? 900 : relightsRef.current >= 4 ? 650 : 480
       timer = window.setTimeout(tick, wait)
     }
-    timer = window.setTimeout(tick, 1250)
+    timer = window.setTimeout(tick, 520)
     return () => window.clearTimeout(timer)
   }, [playing, won])
 

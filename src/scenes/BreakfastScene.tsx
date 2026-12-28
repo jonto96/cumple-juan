@@ -13,7 +13,6 @@ import { PixelButton } from '../components/PixelButton'
 import { SceneBadge } from '../components/SceneBadge'
 import {
   BREAKFAST_GIFT,
-  BREAKFAST_HINTS,
   BREAKFAST_INTRO,
   BREAKFAST_REACTIONS,
   type DialogueLine,
@@ -51,23 +50,47 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
   const [giftReady, setGiftReady] = useState(false)
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
+  const [readyFrame, setReadyFrame] = useState(0)
   const step = taken.length
   const nextId = ORDER[step]
+  const targetFrame = Math.min(step, FRAMES.length - 1)
 
   useEffect(() => {
     FRAMES.forEach((src) => {
       const image = new Image()
+      image.decoding = 'sync'
       image.src = src
+      void image.decode().catch(() => undefined)
     })
   }, [])
+
+  useEffect(() => {
+    if (targetFrame === readyFrame) return
+    const image = new Image()
+    image.src = FRAMES[targetFrame]
+    const mark = () => setReadyFrame(targetFrame)
+    if (image.complete && image.naturalWidth > 0) {
+      mark()
+      return
+    }
+    image.addEventListener('load', mark, { once: true })
+    const fallback = window.setTimeout(mark, 350)
+    return () => {
+      image.removeEventListener('load', mark)
+      window.clearTimeout(fallback)
+    }
+  }, [targetFrame, readyFrame])
 
   const pick = (id: StationId) => {
     if (taken.includes(id) || showGift || showCta) return
     if (id !== nextId) {
+      retroSynth.play('error')
       retroSynth.play('block')
+      setTaken([])
+      setReadyFrame(0)
       setDialogue({
         speaker: 'JON',
-        text: BREAKFAST_HINTS[nextId ?? 'cafe'],
+        text: '¡Orden incorrecto! Memoriza: croissants, tostadas, zumos, frutita y café. Empieza de nuevo.',
       })
       return
     }
@@ -90,6 +113,8 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
     setShowCta(true)
   }
 
+  const visibleFrame = readyFrame
+
   return (
     <section
       className="scene scene-art"
@@ -107,9 +132,11 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
             <img
               key={src}
               src={src}
-              alt={index === step ? 'Desayuno buffet Lou Sarri' : ''}
+              alt={index === visibleFrame ? 'Desayuno buffet Lou Sarri' : ''}
               draggable={false}
-              className={index === Math.min(step, FRAMES.length - 1) ? 'is-active' : ''}
+              loading="eager"
+              decoding="sync"
+              className={index === visibleFrame ? 'is-active' : ''}
             />
           ))}
         </div>
@@ -123,7 +150,7 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
                   className="breakfast-chip"
                   label={station.label}
                   done={collected}
-                  next={station.id === nextId}
+                  next={false}
                   disabled={collected}
                   style={{ left: `${station.x}%`, top: `${station.y}%` }}
                   onPress={() => pick(station.id)}
@@ -136,27 +163,24 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
 
       <SceneBadge label="DESAYUNO BUFFET · LOU SARRI" />
 
-      <div className="scene-ui">
-        <div className="scene-ui-top" />
+      <div className="scene-ui breakfast-ui">
         {showGift ? (
-          <>
-            <GiftCard
-              badge={BREAKFAST_GIFT.badge}
-              title={BREAKFAST_GIFT.title}
-              detail={BREAKFAST_GIFT.detail}
-              onContinue={giftReady ? revealCta : undefined}
-            />
-            <div className="gift-spacer" />
-          </>
-        ) : (
+          <GiftCard
+            badge={BREAKFAST_GIFT.badge}
+            title={BREAKFAST_GIFT.title}
+            detail={BREAKFAST_GIFT.detail}
+            onContinue={giftReady ? revealCta : undefined}
+          />
+        ) : showCta ? null : (
           <DialogueBox
             speaker={dialogue.speaker}
             text={dialogue.text}
             onAdvance={() => undefined}
-            locked={!showCta}
+            locked
             screenTap={screenTap}
           />
         )}
+        <div className="scene-ui-top" />
         {showCta ? (
           <PixelButton tone="ruby" onClick={onContinue}>
             SALIR A PISTAS ▶

@@ -156,10 +156,50 @@ export const FORFAIT_HINT: DialogueLine = {
   text: 'El código de descuento es nuestra fecha especial (DDMMAAAA).',
 }
 
-export const FORFAIT_ERROR: DialogueLine = {
+export const FORFAIT_ERROR_HINT: DialogueLine = {
+  speaker: 'JON',
+  text: '¡Casi! Pista: es nuestra fecha especial en formato DDMMAAAA.',
+}
+
+export const FORFAIT_ERROR_REVEAL: DialogueLine = {
   speaker: 'JON',
   text: '¡Casi! Nuestro aniversario: 4 de abril de 2020 → 04042020',
 }
+
+/** @deprecated use FORFAIT_ERROR_HINT / FORFAIT_ERROR_REVEAL */
+export const FORFAIT_ERROR = FORFAIT_ERROR_REVEAL
+
+export const SLOPES_FORFAITS_LINES: DialogueLine[] = [
+  {
+    speaker: 'JUAN',
+    text: '¡Mira qué buen día hace! ¡Vamos a esquiar!',
+  },
+  {
+    speaker: 'JON',
+    text: '¡Eh, espera! Habrá que sacar los forfaits, ¿no?',
+  },
+]
+
+export const SLOPES_RENTAL_LINE: DialogueLine = {
+  speaker: 'JON',
+  text: '¡Eh! ¿A dónde vas sin esquís?',
+}
+
+export const CHAIRLIFT_LINE: DialogueLine = {
+  speaker: 'JON',
+  text: 'Telesilla arriba... agarra bien los bastones, que esto tiembla un poco.',
+}
+
+export const HOTEL_CLOSING_LINES: DialogueLine[] = [
+  {
+    speaker: 'JON',
+    text: 'Se acabó la aventura de hoy... pero el viaje sigue en nuestras fotos.',
+  },
+  {
+    speaker: 'JUAN',
+    text: '¿El álbum del año? Dale, quiero verlo.',
+  },
+]
 
 export const FORFAIT_SUCCESS: DialogueLine = {
   speaker: 'JON',

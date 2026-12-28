@@ -308,10 +308,10 @@ export const TRAVEL_ALBUMS: TravelAlbum[] = [
   },
   {
     id: "7-torremolinos",
-    title: "Torremolinos",
+    title: "Málaga",
     date: "Ago",
-    location: "Torremolinos",
-    summary: "Por mucho que me queje, que agusto estamos cuando vamos a Torremolinos. Tenemos que ir más.",
+    location: "Málaga",
+    summary: "Por mucho que me queje, que agusto estamos cuando vamos a Málaga. Tenemos que ir más.",
     photos: [
       {
         imageUrl: photo("7-torremolinos/01.webp"),

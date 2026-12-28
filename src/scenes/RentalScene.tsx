@@ -115,12 +115,14 @@ export function RentalScene({ onContinue }: RentalSceneProps) {
             />
             <div className="gift-spacer" />
           </>
+        ) : showCta ? (
+          <div className="gift-spacer" />
         ) : (
           <DialogueBox
             speaker={dialogue.speaker}
             text={dialogue.text}
             onAdvance={() => undefined}
-            locked={!showCta}
+            locked
             screenTap={screenTap}
           />
         )}

@@ -7,6 +7,7 @@ import { PixelButton } from '../components/PixelButton'
 import { SceneArt } from '../components/SceneArt'
 import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
+import { CHROME_DAY, setChromeTheme } from '../themeChrome'
 import { HOTEL_DAY_LINE, HOTEL_NIGHT_LINE, HOTEL_REST_LINE } from './script'
 
 type HotelSceneProps = {
@@ -20,13 +21,25 @@ export function HotelScene({ onContinue }: HotelSceneProps) {
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
   const stopRestRef = useRef<(() => void) | null>(null)
+  const stopDayMusicRef = useRef<(() => void) | null>(null)
 
   const stopRest = () => {
     stopRestRef.current?.()
     stopRestRef.current = null
   }
 
-  useEffect(() => () => stopRest(), [])
+  const stopDayMusic = () => {
+    stopDayMusicRef.current?.()
+    stopDayMusicRef.current = null
+  }
+
+  useEffect(
+    () => () => {
+      stopRest()
+      stopDayMusic()
+    },
+    [],
+  )
 
   useEffect(() => {
     if (phase !== 'to-rest') return
@@ -58,6 +71,19 @@ export function HotelScene({ onContinue }: HotelSceneProps) {
       setScreenTap(0)
     }, 520)
     return () => window.clearTimeout(id)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'day') {
+      stopDayMusic()
+      return
+    }
+    setChromeTheme(CHROME_DAY)
+    void retroSynth.unlock().then(() => {
+      stopDayMusic()
+      stopDayMusicRef.current = retroSynth.playMapTheme()
+    })
+    return () => stopDayMusic()
   }, [phase])
 
   const skipRest = () => {
