@@ -12,10 +12,14 @@ type SlopesRentalSceneProps = {
   onContinue: () => void
 }
 
+const PAN_MS = 14000
+
 export function SlopesRentalScene({ onContinue }: SlopesRentalSceneProps) {
-  const [showCta, setShowCta] = useState(false)
+  const [dialogueDone, setDialogueDone] = useState(false)
+  const [panDone, setPanDone] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
   const stopAmbience = useRef<(() => void) | null>(null)
+  const showCta = dialogueDone && panDone
 
   useEffect(() => {
     void retroSynth.unlock().then(() => {
@@ -26,6 +30,11 @@ export function SlopesRentalScene({ onContinue }: SlopesRentalSceneProps) {
       stopAmbience.current?.()
       stopAmbience.current = null
     }
+  }, [])
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setPanDone(true), PAN_MS)
+    return () => window.clearTimeout(id)
   }, [])
 
   return (
@@ -42,6 +51,7 @@ export function SlopesRentalScene({ onContinue }: SlopesRentalSceneProps) {
             draggable={false}
             loading="eager"
             decoding="sync"
+            onAnimationEnd={() => setPanDone(true)}
           />
         </div>
         {showCta ? (
@@ -63,9 +73,9 @@ export function SlopesRentalScene({ onContinue }: SlopesRentalSceneProps) {
           speaker={SLOPES_RENTAL_LINE.speaker}
           text={SLOPES_RENTAL_LINE.text}
           onAdvance={() => {
-            if (!showCta) setShowCta(true)
+            if (!dialogueDone) setDialogueDone(true)
           }}
-          locked={showCta}
+          locked={dialogueDone}
           screenTap={screenTap}
         />
         {showCta ? (

@@ -20,13 +20,25 @@ export function HotelScene({ onContinue }: HotelSceneProps) {
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
   const stopRestRef = useRef<(() => void) | null>(null)
+  const stopDayMusicRef = useRef<(() => void) | null>(null)
 
   const stopRest = () => {
     stopRestRef.current?.()
     stopRestRef.current = null
   }
 
-  useEffect(() => () => stopRest(), [])
+  const stopDayMusic = () => {
+    stopDayMusicRef.current?.()
+    stopDayMusicRef.current = null
+  }
+
+  useEffect(
+    () => () => {
+      stopRest()
+      stopDayMusic()
+    },
+    [],
+  )
 
   useEffect(() => {
     if (phase !== 'to-rest') return
@@ -58,6 +70,22 @@ export function HotelScene({ onContinue }: HotelSceneProps) {
       setScreenTap(0)
     }, 520)
     return () => window.clearTimeout(id)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'day') {
+      stopDayMusic()
+      return
+    }
+    const metas = document.querySelectorAll('meta[name="theme-color"]')
+    metas.forEach((meta) => meta.setAttribute('content', '#dceeff'))
+    document.body.classList.add('theme-day')
+    document.body.classList.remove('theme-night')
+    void retroSynth.unlock().then(() => {
+      stopDayMusic()
+      stopDayMusicRef.current = retroSynth.playMapTheme()
+    })
+    return () => stopDayMusic()
   }, [phase])
 
   const skipRest = () => {

@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import hotelNightArt from '../assets/hotel-noche.webp'
+import { retroSynth } from '../audio/synth'
 import { DialogueBox } from '../components/DialogueBox'
 import { PixelButton } from '../components/PixelButton'
 import { SceneArt } from '../components/SceneArt'
@@ -15,8 +16,20 @@ export function HotelClosingScene({ onContinue }: HotelClosingSceneProps) {
   const [line, setLine] = useState(0)
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
+  const stopMusic = useRef<(() => void) | null>(null)
   const current = HOTEL_CLOSING_LINES[line] ?? HOTEL_CLOSING_LINES[0]
   const last = line >= HOTEL_CLOSING_LINES.length - 1
+
+  useEffect(() => {
+    void retroSynth.unlock().then(() => {
+      stopMusic.current?.()
+      stopMusic.current = retroSynth.playClosingTheme()
+    })
+    return () => {
+      stopMusic.current?.()
+      stopMusic.current = null
+    }
+  }, [])
 
   const advance = () => {
     if (showCta) return

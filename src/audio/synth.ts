@@ -207,6 +207,30 @@ class RetroSynth {
     return this.startLoop(audio.ctx, audio.master, song, 0.04, 0.03)
   }
 
+  /** Same cheerful map theme used in GouretteScene. */
+  playMapTheme(): () => void {
+    return this.playMinigameLoop()
+  }
+
+  /** Calm, joyful chiptune for the last night at Lou Sarri. */
+  playClosingTheme(): () => void {
+    const audio = this.getAudio()
+    if (!audio) return () => undefined
+    const song: ChiptuneSong = {
+      bpm: 92,
+      melody: [
+        392.0, 440.0, 523.25, 587.33, 523.25, 440.0, 392.0, 349.23, 392.0, 523.25, 659.25, 587.33,
+        523.25, 440.0, 392.0, 329.63, 349.23, 392.0, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63,
+        392.0, 440.0, 523.25, 587.33, 659.25, 587.33, 523.25, 440.0,
+      ],
+      bass: [
+        196.0, 0, 261.63, 0, 220.0, 0, 174.61, 0, 196.0, 0, 261.63, 0, 220.0, 0, 164.81, 0, 174.61,
+        0, 196.0, 0, 220.0, 0, 174.61, 0, 196.0, 0, 261.63, 0, 220.0, 0, 196.0, 0,
+      ],
+    }
+    return this.startLoop(audio.ctx, audio.master, song, 0.032, 0.024)
+  }
+
   /** Soft station crowd / cheerful slope ambience. */
   playStationAmbience(): () => void {
     const audio = this.getAudio()
