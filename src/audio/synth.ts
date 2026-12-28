@@ -21,10 +21,53 @@ type AudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext
 }
 
+type AudioSessionNavigator = Navigator & {
+  audioSession?: { type: string }
+}
+
+// Minimal silent PCM WAV (8 kHz, 16-bit mono, 1 sample). No loop: a looping
+// element would take over the iOS lock-screen player.
+const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA=='
+
+let silentHtmlAudio: HTMLAudioElement | null = null
+
+function setIosPlaybackSessionType(): void {
+  try {
+    const audioSession = (navigator as AudioSessionNavigator).audioSession
+    if (audioSession) {
+      audioSession.type = 'playback'
+    }
+  } catch {
+    // Older iOS builds may expose a read-only or missing audioSession.
+  }
+}
+
+function playSilentHtmlUnlock(): void {
+  try {
+    if (!silentHtmlAudio) {
+      const audio = new Audio(SILENT_WAV_DATA_URI)
+      const inlineAudio = audio as HTMLAudioElement & { playsInline: boolean }
+      inlineAudio.playsInline = true
+      audio.setAttribute('playsinline', 'true')
+      audio.setAttribute('x-webkit-airplay', 'deny')
+      audio.disableRemotePlayback = true
+      audio.preload = 'auto'
+      silentHtmlAudio = audio
+    }
+    void silentHtmlAudio.play().catch(() => undefined)
+  } catch {
+    // HTMLAudioElement playback is a fallback when audioSession is not enough.
+  }
+}
+
+function configureIosPlaybackSession(): void {
+  setIosPlaybackSessionType()
+  playSilentHtmlUnlock()
+}
+
 class RetroSynth {
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
-  private unlocked = false
   muted = false
 
   getAudio(): { ctx: AudioContext; master: GainNode } | null {
@@ -32,18 +75,31 @@ class RetroSynth {
     return { ctx: this.ctx, master: this.master }
   }
 
-  async unlock(): Promise<void> {
-    const ctx = this.ensureContext()
-    if (ctx.state === 'suspended') {
-      await ctx.resume()
+  isRunning(): boolean {
+    return this.ctx?.state === 'running'
+  }
+
+  restoreAfterBackground(): void {
+    setIosPlaybackSessionType()
+    const ctx = this.ctx
+    if (ctx && ctx.state !== 'running') {
+      void ctx.resume()
     }
-    if (!this.unlocked) {
-      const buffer = ctx.createBuffer(1, 1, 22050)
-      const source = ctx.createBufferSource()
-      source.buffer = buffer
-      source.connect(ctx.destination)
-      source.start(0)
-      this.unlocked = true
+  }
+
+  async unlock(): Promise<void> {
+    configureIosPlaybackSession()
+    const ctx = this.ensureContext()
+    const resumePromise = ctx.state !== 'running' ? ctx.resume() : null
+
+    const buffer = ctx.createBuffer(1, 1, 22050)
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.connect(ctx.destination)
+    source.start(0)
+
+    if (resumePromise) {
+      await resumePromise
     }
   }
 
@@ -58,7 +114,11 @@ class RetroSynth {
     if (this.muted) return
     const ctx = this.ctx
     const master = this.master
-    if (!ctx || !master || ctx.state !== 'running') return
+    if (!ctx || !master) return
+    if (ctx.state !== 'running') {
+      void ctx.resume()
+      return
+    }
 
     switch (name) {
       case 'blip':
