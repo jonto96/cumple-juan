@@ -79,6 +79,13 @@ class RetroSynth {
     return this.ctx?.state === 'running'
   }
 
+  pauseForBackground(): void {
+    const ctx = this.ctx
+    if (ctx && ctx.state === 'running') {
+      void ctx.suspend()
+    }
+  }
+
   restoreAfterBackground(): void {
     setIosPlaybackSessionType()
     const ctx = this.ctx

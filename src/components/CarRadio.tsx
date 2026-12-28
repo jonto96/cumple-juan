@@ -5,36 +5,59 @@ import { retroSynth } from '../audio/synth'
 
 type CarRadioProps = {
   muted: boolean
+  /** Shared player (finale). When omitted, owns a local car radio player. */
+  player?: RadioPlayer
+  compact?: boolean
 }
 
-export function CarRadio({ muted }: CarRadioProps) {
-  const playerRef = useRef<RadioPlayer | null>(null)
-  const [title, setTitle] = useState(RADIO_TRACKS[0].title)
-  const [playing, setPlaying] = useState(false)
+export function CarRadio({ muted, player: sharedPlayer, compact = false }: CarRadioProps) {
+  const localRef = useRef<RadioPlayer | null>(null)
+  const mutedRef = useRef(muted)
+  const [title, setTitle] = useState(
+    () => sharedPlayer?.track.title ?? RADIO_TRACKS[0].title,
+  )
+  const [playing, setPlaying] = useState(() => sharedPlayer?.isPlaying ?? false)
 
   useEffect(() => {
-    const player = new RadioPlayer()
-    playerRef.current = player
-    return () => {
-      player.stop()
-      playerRef.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    playerRef.current?.setMuted(muted)
+    mutedRef.current = muted
   }, [muted])
 
-  const sync = () => {
-    const player = playerRef.current
-    if (!player) return
-    setTitle(player.track.title)
-    setPlaying(player.isPlaying)
-  }
+  useEffect(() => {
+    const syncFrom = (player: RadioPlayer) => {
+      setTitle(player.track.title)
+      setPlaying(player.isPlaying)
+    }
+
+    if (sharedPlayer) {
+      localRef.current?.stop()
+      localRef.current = null
+      sharedPlayer.setMuted(mutedRef.current)
+      syncFrom(sharedPlayer)
+      return sharedPlayer.subscribe(() => syncFrom(sharedPlayer))
+    }
+
+    const player = new RadioPlayer()
+    localRef.current = player
+    player.setMuted(mutedRef.current)
+    syncFrom(player)
+    const unsubscribe = player.subscribe(() => syncFrom(player))
+    return () => {
+      unsubscribe()
+      player.stop()
+      localRef.current = null
+    }
+  }, [sharedPlayer])
+
+  useEffect(() => {
+    const player = sharedPlayer ?? localRef.current
+    player?.setMuted(muted)
+  }, [muted, sharedPlayer])
+
+  const getPlayer = () => sharedPlayer ?? localRef.current
 
   return (
     <div
-      className="car-radio"
+      className={`car-radio${compact ? ' compact' : ''}`}
       onPointerDown={(event) => {
         event.stopPropagation()
       }}
@@ -51,7 +74,7 @@ export function CarRadio({ muted }: CarRadioProps) {
           onPointerDown={(event) => {
             event.stopPropagation()
             retroSynth.play('click')
-            void playerRef.current?.prev().then(sync)
+            void getPlayer()?.prev()
           }}
         >
           ◀
@@ -63,7 +86,7 @@ export function CarRadio({ muted }: CarRadioProps) {
           onPointerDown={(event) => {
             event.stopPropagation()
             retroSynth.play('click')
-            void playerRef.current?.toggle().then(sync)
+            void getPlayer()?.toggle()
           }}
         >
           {playing ? '❚❚' : '▶'}
@@ -75,7 +98,7 @@ export function CarRadio({ muted }: CarRadioProps) {
           onPointerDown={(event) => {
             event.stopPropagation()
             retroSynth.play('click')
-            void playerRef.current?.next().then(sync)
+            void getPlayer()?.next()
           }}
         >
           ▶

@@ -1,5 +1,7 @@
+import { CarRadio } from '../components/CarRadio'
 import { PixelButton } from '../components/PixelButton'
 import { PixelLink } from '../components/PixelLink'
+import { RadioPlayer } from '../audio/radioPlayer'
 import {
   GOURETTE_URL,
   HOTEL_URL,
@@ -11,13 +13,20 @@ import { FinaleChrome } from './FinaleChrome'
 import { SCENE_SHORTCUTS, type SceneId } from './types'
 
 type FinaleSummarySceneProps = {
+  muted: boolean
+  radio: RadioPlayer | null
   onReplay: () => void
   onJump: (scene: SceneId) => void
 }
 
 const GIFT_MARKS = ['⌂', '♨', '▣', '⛷', '★'] as const
 
-export function FinaleSummaryScene({ onReplay, onJump }: FinaleSummarySceneProps) {
+export function FinaleSummaryScene({
+  muted,
+  radio,
+  onReplay,
+  onJump,
+}: FinaleSummarySceneProps) {
   return (
     <FinaleChrome badge="PLAN · REGALOS · ATAJOS">
       <article className="passport-card">
@@ -43,6 +52,13 @@ export function FinaleSummaryScene({ onReplay, onJump }: FinaleSummarySceneProps
           ))}
         </ul>
       </article>
+
+      {radio ? (
+        <article className="passport-card finale-radio-card">
+          <p className="memory-kicker">✦ RADIO DEL VIAJE ✦</p>
+          <CarRadio muted={muted} player={radio} compact />
+        </article>
+      ) : null}
 
       <article className="passport-card">
         <p className="memory-kicker">✦ ENLACES DEL VIAJE ✦</p>
