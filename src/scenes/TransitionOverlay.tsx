@@ -3,9 +3,10 @@ import type { TransitionKind } from './types'
 
 type TransitionOverlayProps = {
   kind: TransitionKind
+  leaving?: boolean
 }
 
-export function TransitionOverlay({ kind }: TransitionOverlayProps) {
+export function TransitionOverlay({ kind, leaving = false }: TransitionOverlayProps) {
   if (kind === 'none') return null
 
   if (kind === 'cartridge') {
@@ -24,7 +25,7 @@ export function TransitionOverlay({ kind }: TransitionOverlayProps) {
 
   if (kind === 'birthday-snow') {
     return (
-      <div className="transition dawn" aria-live="polite">
+      <div className={`transition dawn${leaving ? ' leaving' : ''}`} aria-live="polite">
         <Snowfall />
       </div>
     )

@@ -1,11 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { retroSynth } from '../audio/synth'
-import breakfast0 from '../assets/desayuno-0.webp'
-import breakfast1 from '../assets/desayuno-1.webp'
-import breakfast2 from '../assets/desayuno-2.webp'
-import breakfast3 from '../assets/desayuno-3.webp'
-import breakfast4 from '../assets/desayuno-4.webp'
-import breakfast5 from '../assets/desayuno-5.webp'
+import { BREAKFAST_FRAMES, preloadBreakfastLookahead, whenImageReady } from '../assets/preload'
 import { ActionChip } from '../components/ActionChip'
 import { DialogueBox } from '../components/DialogueBox'
 import { GiftCard } from '../components/GiftCard'
@@ -32,7 +27,7 @@ type Station = {
   y: number
 }
 
-const FRAMES = [breakfast0, breakfast1, breakfast2, breakfast3, breakfast4, breakfast5]
+const FRAMES = BREAKFAST_FRAMES
 
 const STATIONS: Station[] = [
   { id: 'tostadas', label: 'TOSTADAS', x: 5, y: 50.4 },
@@ -51,15 +46,26 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
   const [giftReady, setGiftReady] = useState(false)
   const [showCta, setShowCta] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
+  const [shownStep, setShownStep] = useState(0)
   const step = taken.length
   const nextId = ORDER[step]
+  const targetStep = Math.min(step, FRAMES.length - 1)
 
   useEffect(() => {
-    FRAMES.forEach((src) => {
-      const image = new Image()
-      image.src = src
-    })
-  }, [])
+    preloadBreakfastLookahead(step)
+  }, [step])
+
+  useEffect(() => {
+    if (targetStep === shownStep) return
+    let cancelled = false
+    const reveal = () => {
+      if (!cancelled) setShownStep(targetStep)
+    }
+    void whenImageReady(FRAMES[targetStep] ?? FRAMES[0]).then(reveal).catch(reveal)
+    return () => {
+      cancelled = true
+    }
+  }, [targetStep, shownStep])
 
   const pick = (id: StationId) => {
     if (taken.includes(id) || showGift || showCta) return
@@ -103,15 +109,24 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
           className="art-layer breakfast-frames"
           style={{ '--pos-x': '0.32' } as CSSProperties}
         >
-          {FRAMES.map((src, index) => (
-            <img
-              key={src}
-              src={src}
-              alt={index === step ? 'Desayuno buffet Lou Sarri' : ''}
-              draggable={false}
-              className={index === Math.min(step, FRAMES.length - 1) ? 'is-active' : ''}
-            />
-          ))}
+          {FRAMES.map((src, index) => {
+            const warming =
+              index === shownStep ||
+              index === targetStep ||
+              index === Math.min(shownStep + 1, FRAMES.length - 1)
+            if (!warming) return null
+            return (
+              <img
+                key={src}
+                src={src}
+                alt={index === shownStep ? 'Desayuno buffet Lou Sarri' : ''}
+                draggable={false}
+                loading="eager"
+                decoding="sync"
+                className={index === shownStep ? 'is-active' : ''}
+              />
+            )
+          })}
         </div>
         {!showGift && !showCta ? (
           <div className="art-overlay">
