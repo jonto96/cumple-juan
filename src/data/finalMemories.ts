@@ -32,8 +32,12 @@ export const FINAL_DEDICATION = {
   kicker: 'PARA JUAN',
   title: 'Felices 29',
   paragraphs: [
-    'Juan, estos 29 no se celebran cualquier día. Quería que Gourette fuera nuestro: nieve de verdad, pistas, cenas largas y esas risas que solo salen cuando estamos juntos.',
-    'Espero que lo pasemos increíble del 15 al 19 de enero, y que esto sea solo el principio de muchos más viajes y aventuras. Gracias por estos años. Tengo muchísimas ganas de seguir viviéndolos contigo.',
+    'Juan, los últimos 20 no se celebran cualquier día. Vale, puede sonar parecido a lo de Jaca del año pasado, pero entonces solo probamos un día por si no te gustaba.',
+    'Visto que sí te puede enganchar, esta vez vamos a tope: dormir a pie de pistas, inmersión total, profesor particular para aprender de verdad y todo pagado.',
+    'Ya te veo venir con lo de que hay que ahorrar para una casa: no te asustes, que lo he encontrado bastante barato... y los ratos de este año no hay dinero que los compense.',
+    'Este año ha sido uno de los más especiales de mi vida. Irnos a vivir juntos ha sido lo mejor que me ha pasado en años, y ahora vuelvo a sentir de verdad lo qué es llegar a casa: no me imagino abrir la puerta y que no estés tú.',
+    'Me haces reír cuando estoy triste, me aguantas cuando estoy insoportable y, hagamos lo que hagamos, si es contigo me lo paso bien. Supongo que eso significa que te quiero —y mucho— y que me siento tremendamente afortunado por estos 6 cumpleaños juntos.',
+    'Preparate para disfrutar de la nieve de Gourette del 15 al 19 de enero. Te quiero mucho, Juan.'
   ],
   signoff: 'Jon',
 } as const
@@ -417,7 +421,8 @@ export const TRIP_PLAN = {
   lines: [
     'Salida el viernes a las 14:30 desde Calle Goiri 1, Madrid',
     'Ruta de 5 h 33 min hasta el Club Belambra Lou Sarri',
-    '4 noches, nieve y las pistas de Pène Blanque',
+    '4 noches en Gourette a pie de pistas',
+    '3 días de esqui con hora y media de clases particulares al día'
   ],
 } as const
 
@@ -426,7 +431,7 @@ export const TRIP_SUMMARY = [
   'Media pensión',
   'Forfait 3 días',
   'Material 3 días',
-  'Clases particulares 1h 30/día',
+  'Clases particulares 1,5 h x 3 días',
 ] as const
 
 export const HOTEL_URL = 'https://www.gourette.com/en/holiday-villages/belambra-club-lou-sarri/'

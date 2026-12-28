@@ -9,7 +9,7 @@ export const INTRO_LINES: DialogueLine[] = [
   { text: '29 de diciembre de 2026...' },
   {
     speaker: 'JON',
-    text: '¡Alerta de cumpleaños! Hoy cumples 29 años: oficialmente el último año de los veinte.',
+    text: '¡Es tu cumpleaños! Hoy cumples 29 años: oficialmente el último año de los veinte.',
   },
   {
     speaker: 'JON',
@@ -17,15 +17,15 @@ export const INTRO_LINES: DialogueLine[] = [
   },
   {
     speaker: 'JON',
-    text: 'Este año tus regalos no vienen envueltos: tendrás que superar una pequeña aventura para descubrirlos.',
+    text: 'Este año tus regalos no solo vienen envueltos, también tendrás que superar una pequeña aventura para descubrirlos.',
   },
 ]
 
 export const CANDLE_LINES: DialogueLine[] = [
-  { speaker: 'JON', text: 'Misión 1: sopla las velas. Toca cada llama para apagarlas todas.' },
+  { speaker: 'JON', text: 'Primera prueba: sopla las velas. Toca cada llama para apagarlas todas.' },
   {
     speaker: 'JON',
-    text: 'Cuando estén todas apagadas a la vez, pedimos deseo... o al menos el primer regalo.',
+    text: 'Cuando estén todas apagadas a la vez, pide un deseo... quién sabe si se te concederá...',
   },
 ]
 
@@ -56,12 +56,12 @@ export const CANDLE_WIN_LINE: DialogueLine = {
 
 export const GOURETTE_INTRO: DialogueLine = {
   speaker: 'JON',
-  text: 'Has llegado. Mira el mapa: el primer regalo ya está marcado.',
+  text: 'Mira el mapa: el primer regalo ya está marcado.',
 }
 
 export const GOURETTE_JUAN_REACTION: DialogueLine = {
   speaker: 'JUAN',
-  text: '¿Club Belambra Lou Sarri? ¿A pie de pistas? Vale, me has pillado.',
+  text: '¿Nos vamos a esquiar? ¿A pie de pistas? ¡Pero si eso es muy caro!',
 }
 
 export const GOURETTE_CLOSE: DialogueLine = {
@@ -86,7 +86,7 @@ export const CAR_LINES: DialogueLine[] = [
   },
   {
     speaker: 'JUAN',
-    text: '¿Cinco horas y media? Pon algo en la radio, que el silencio de copiloto no entra en el pack.',
+    text: '¿Cinco horas y media? Pon algo en la radio, a ver que suena.',
   },
 ]
 
@@ -96,7 +96,7 @@ export const HOTEL_NIGHT_LINE: DialogueLine = {
 }
 
 export const HOTEL_REST_LINE: DialogueLine = {
-  text: 'Descansando tras 5h 33 min de carretera...',
+  text: 'Descansando tras mucha carretera...',
 }
 
 export const HOTEL_DAY_LINE: DialogueLine = {
@@ -106,7 +106,7 @@ export const HOTEL_DAY_LINE: DialogueLine = {
 
 export const BREAKFAST_INTRO: DialogueLine = {
   speaker: 'JON',
-  text: 'Buffet del Lou Sarri. Llena la bandeja **en orden**: croissants, tostadas, zumos, frutita y café.',
+  text: '¡A desayunar! Llena la bandeja **en orden**: croissants, tostadas, zumos, frutita y café.',
 }
 
 export const BREAKFAST_HINTS = {
@@ -124,7 +124,7 @@ export const BREAKFAST_REACTIONS = {
   },
   tostadas: {
     speaker: 'JON',
-    text: 'Tostada con jamón. Esto ya parece vacaciones.',
+    text: 'Tostada con jamón. ¿Los franceses también tienen de esto?.',
   },
   zumos: {
     speaker: 'JUAN',
@@ -143,17 +143,17 @@ export const BREAKFAST_REACTIONS = {
 export const BREAKFAST_GIFT = {
   badge: '★ REGALO DESBLOQUEADO',
   title: 'MEDIA PENSIÓN INCLUIDA',
-  detail: 'Desayunos y cenas buffet durante las 4 noches en el Club Belambra Lou Sarri',
+  detail: '4 Desayunos y 4 cenas durante la estancia en el Club Belambra Lou Sarri',
 } as const
 
 export const FORFAIT_INTRO: DialogueLine = {
   speaker: 'JON',
-  text: '¡Mira esas pistas! Acércate a la máquina expendedora para sacar nuestros forfaits.',
+  text: '¡Tengo un código de descuento! Acércate a la máquina expendedora para sacar nuestros forfaits.',
 }
 
 export const FORFAIT_HINT: DialogueLine = {
   speaker: 'JON',
-  text: 'Introduce el código de descuento: nuestra fecha especial (DDMMAAAA).',
+  text: 'El código de descuento es nuestra fecha especial (DDMMAAAA).',
 }
 
 export const FORFAIT_ERROR: DialogueLine = {
@@ -177,10 +177,16 @@ export const MAPS_ROUTE_URL =
 
 export const FORFAIT_CODES = ['04042020', '442020'] as const
 
-export const RENTAL_INTRO: DialogueLine = {
-  speaker: 'JON',
-  text: '¡Eh! ¿A dónde vas a esquiar sin esquís? Entra en la tienda y selecciona todo el equipo que necesitas.',
-}
+export const RENTAL_INTRO: DialogueLine[] = [
+  {
+    speaker: 'JUAN',
+    text: '¡Vamos a esquiar!',
+  },
+  {
+    speaker: 'JON',
+    text: '¡Eh! ¿A dónde vas a esquiar sin esquís? Entra en la tienda y selecciona todo el equipo que necesitas.',
+  },
+]
 
 export const RENTAL_REACTIONS = {
   esquis: {
@@ -189,11 +195,11 @@ export const RENTAL_REACTIONS = {
   },
   botas: {
     speaker: 'JON',
-    text: 'Botas bien atadas. Que no se te escape un pie en el telesilla.',
+    text: 'Botas bien atadas. Ahora sí parezco esquiador... más o menos.',
   },
   bastones: {
     speaker: 'JUAN',
-    text: 'Bastones listos. Ahora sí parezco esquiador... más o menos.',
+    text: 'Bastones listos. Que no se te escape un bastón en el telesilla.',
   },
 } as const satisfies Record<string, DialogueLine>
 
@@ -215,7 +221,7 @@ export const DESCENT_INTRO: DialogueLine = {
 
 export const DESCENT_JUAN: DialogueLine = {
   speaker: 'JUAN',
-  text: 'Bueno... igual ha sido culpa de la nieve...',
+  text: 'Bueno... es que aun no se frenar bien...',
 }
 
 export const DESCENT_JON: DialogueLine = {
