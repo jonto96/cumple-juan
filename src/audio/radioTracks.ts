@@ -28,7 +28,7 @@ const N = {
   G5: 783.99,
 } as const
 
-const RUTA_NEVADA: ChiptuneSong = {
+const FALLBACK_CHIP: ChiptuneSong = {
   bpm: 132,
   melody: [
     N.E4, N.G4, N.A4, N.B4, N.A4, N.G4, N.E4, N.D4, N.E4, N.G4, N.B4, N.D5, N.B4, N.G4, N.A4, N.G4,
@@ -40,50 +40,23 @@ const RUTA_NEVADA: ChiptuneSong = {
   ],
 }
 
-const COPILOTO: ChiptuneSong = {
-  bpm: 148,
-  melody: [
-    N.C5, N.E5, N.G5, N.E5, N.C5, N.G4, N.A4, N.C5, N.D5, N.C5, N.A4, N.G4, N.E4, N.G4, N.A4, N.G4,
-    N.C5, N.D5, N.E5, N.G5, N.E5, N.D5, N.C5, N.A4, N.G4, N.A4, N.C5, N.D5, N.C5, N.A4, N.G4, N.E4,
-  ],
-  bass: [
-    N.C3, N.C3, N.G3, N.G3, N.A3, N.A3, N.E3, N.E3, N.F3, N.F3, N.C3, N.C3, N.G3, N.G3, N.C3, N.G3,
-    N.C3, N.C3, N.G3, N.G3, N.A3, N.A3, N.F3, N.F3, N.G3, N.G3, N.E3, N.E3, N.F3, N.G3, N.C3, N.C3,
-  ],
-}
+/** Exact track list from `public/audio/tracks.json`. LCD shows file name (no .mp3). */
+const TRACK_FILES = [
+  'bad-gyal-te-dare.mp3',
+  'guitarricadelafuente-babieca.mp3',
+  'judeline-tiempo-pasa.mp3',
+  'la-zowi-gordo.mp3',
+  'lorna-golfas-de-verdad.mp3',
+  'samurai-palabra-prohibida.mp3',
+  'triana-pura-villancicos.mp3',
+] as const
 
-const PIRINEOS_FM: ChiptuneSong = {
-  bpm: 108,
-  melody: [
-    N.G4, N.B4, N.D5, N.G5, N.D5, N.B4, N.A4, N.G4, N.E4, N.G4, N.B4, N.D5, N.B4, N.A4, N.G4, N.E4,
-    N.F4, N.A4, N.C5, N.A4, N.G4, N.E4, N.D4, N.G4, N.A4, N.B4, N.D5, N.B4, N.A4, N.G4, N.D4, N.G4,
-  ],
-  bass: [
-    N.G3, 0, N.D4, 0, N.G3, 0, N.B3, 0, N.E3, 0, N.B3, 0, N.E3, 0, N.G3, 0, N.F3, 0, N.C4, 0, N.F3,
-    0, N.A3, 0, N.G3, 0, N.D4, 0, N.G3, 0, N.D4, 0,
-  ],
-}
-
-export const RADIO_TRACKS: RadioTrack[] = [
-  {
-    id: 'ruta-nevada',
-    title: 'RUTA NEVADA',
-    // audioUrl: 'audio/ruta-nevada.mp3',
-    chiptune: RUTA_NEVADA,
-  },
-  {
-    id: 'copiloto',
-    title: 'COPILOTO FM',
-    // audioUrl: 'audio/copiloto.mp3',
-    chiptune: COPILOTO,
-  },
-  {
-    id: 'pirineos-fm',
-    title: 'PIRINEOS FM',
-    // audioUrl: 'audio/pirineos-fm.mp3',
-    chiptune: PIRINEOS_FM,
-  },
-]
+export const RADIO_TRACKS: RadioTrack[] = TRACK_FILES.map((file) => ({
+  id: file.replace(/\.mp3$/i, ''),
+  title: file.replace(/\.mp3$/i, ''),
+  audioUrl: `audio/${file}`,
+  chiptune: FALLBACK_CHIP,
+}))
 
 export function resolveTrackUrl(url: string): string {
   if (/^https?:\/\//.test(url) || url.startsWith('/')) return url

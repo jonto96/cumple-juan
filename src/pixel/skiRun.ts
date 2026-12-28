@@ -1,8 +1,10 @@
-const RUN_MS = 12000
+const GOAL_METERS = 600
 const PISTE_LEFT = 0.27
 const PISTE_RIGHT = 0.73
 const SKIER_Y_RATIO = 0.74
 const TRACK_HALF_GAP_RATIO = 0.25
+/** Scroll units → displayed meters. Tuned so a clean run reaches ~600 m. */
+const METERS_PER_SCROLL = 0.145
 
 type ObstacleKind = 'pine' | 'rock' | 'snowman'
 
@@ -41,7 +43,11 @@ export type SkiRunHandle = {
 type SkiRunOptions = {
   backgroundSrc: string
   onCrash: (kind: SkiCrashKind) => void
+  onMeters?: (meters: number, goal: number) => void
+  goalMeters?: number
 }
+
+export const DESCENT_GOAL_METERS = GOAL_METERS
 
 const SPRITE_SRC = {
   pine: `${import.meta.env.BASE_URL}assets/ski-pine.webp`,
@@ -179,8 +185,11 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
   let crashNotified = false
   let spawnAcc = 0
   let distance = 0
+  let meters = 0
   let finaleSpawned = false
   let tracksCut = false
+  const goalMeters = options.goalMeters ?? GOAL_METERS
+  options.onMeters?.(0, goalMeters)
 
   const obstacles: Obstacle[] = []
   const particles: Particle[] = []
@@ -450,10 +459,13 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
     last = now
     if (!crashed) elapsed += dt
 
-    const speed = crashed ? 0 : 2.4 + Math.min(1.4, elapsed / 9000)
+    const speed = crashed ? 0 : 2.4 + Math.min(2.4, meters / 260)
     const prevDistance = distance
     distance += speed * (dt / 16) * (cssH / 320)
     const travel = distance - prevDistance
+    const prevMeters = meters
+    meters = Math.min(goalMeters + 80, Math.floor(distance * METERS_PER_SCROLL))
+    if (meters !== prevMeters) options.onMeters?.(meters, goalMeters)
 
     const { left, right } = pisteBounds()
     const skierMin = left + 16
@@ -467,12 +479,13 @@ export function mountSkiRun(canvas: HTMLCanvasElement, options: SkiRunOptions): 
       skierX += (clamp(targetX, skierMin, skierMax) - skierX) * 0.28
       lean = skierX - prev
 
+      const spawnInterval = Math.max(380, 1180 - meters * 1.05)
       spawnAcc += dt
-      if (elapsed > 1500 && elapsed < RUN_MS - 900 && spawnAcc > 1180) {
+      if (elapsed > 900 && meters < goalMeters && spawnAcc > spawnInterval) {
         spawnAcc = 0
         spawnWave()
       }
-      if (elapsed >= RUN_MS && !finaleSpawned) {
+      if (meters >= goalMeters && !finaleSpawned) {
         spawnFinale()
       }
     }
