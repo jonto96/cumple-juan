@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { preloadFromScene } from './assets/preload'
 import { retroSynth } from './audio/synth'
 import { BackButton } from './components/BackButton'
 import { MuteButton } from './components/MuteButton'
@@ -43,9 +44,13 @@ const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
   chapter: 900,
 }
 
+const DAWN_COVER_MS = 2500
+const DAWN_REVEAL_MS = 1100
+
 export default function App() {
   const [game, setGame] = useState<GameSnapshot>(createStartingGame)
   const [muted, setMuted] = useState(false)
+  const [dawnLeaving, setDawnLeaving] = useState(false)
 
   const unlock = useCallback(() => {
     if (!retroSynth.isRunning()) {
@@ -84,6 +89,10 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    preloadFromScene(game.scene)
+  }, [game.scene])
+
+  useEffect(() => {
     const prevent = (event: TouchEvent) => {
       if (event.touches.length > 1) event.preventDefault()
     }
@@ -101,14 +110,21 @@ export default function App() {
   }, [])
 
   const startTransition = (kind: Exclude<TransitionKind, 'none'>) => {
+    setDawnLeaving(false)
     setGame((state) => beginTransition(state, kind))
     if (kind === 'birthday-snow') {
       window.setTimeout(() => {
         setGame((state) => advanceScene(state))
-      }, 2500)
-      window.setTimeout(() => {
-        setGame((state) => clearTransition(state))
-      }, TRANSITION_MS[kind])
+        window.requestAnimationFrame(() => {
+          window.requestAnimationFrame(() => {
+            setDawnLeaving(true)
+            window.setTimeout(() => {
+              setGame((state) => clearTransition(state))
+              setDawnLeaving(false)
+            }, DAWN_REVEAL_MS)
+          })
+        })
+      }, DAWN_COVER_MS)
       return
     }
     window.setTimeout(() => {
@@ -174,7 +190,7 @@ export default function App() {
             onJump={(scene) => setGame(goToScene(scene))}
           />
         ) : null}
-        <TransitionOverlay kind={game.transition} />
+        <TransitionOverlay kind={game.transition} leaving={dawnLeaving} />
       </div>
     </div>
   )

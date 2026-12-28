@@ -565,27 +565,31 @@ canvas {
 
 .transition.dawn {
   background: #000;
-  animation: dawn-reveal 3.6s ease-in-out forwards;
+  opacity: 1;
+  animation: dawn-cover 0.5s ease-out forwards;
+}
+
+.transition.dawn.leaving {
+  animation: dawn-reveal 1.1s ease-in-out forwards;
+}
+
+@keyframes dawn-cover {
+  from {
+    background: #000000;
+    opacity: 0;
+  }
+  to {
+    background: #000000;
+    opacity: 1;
+  }
 }
 
 @keyframes dawn-reveal {
   0% {
     background: #000000;
-    opacity: 0;
-  }
-  14% {
-    background: #000000;
     opacity: 1;
   }
-  32% {
-    background: #000000;
-    opacity: 1;
-  }
-  52% {
-    background: #0b1c3a;
-    opacity: 1;
-  }
-  74% {
+  45% {
     background: #3d6f9e;
     opacity: 0.92;
   }
