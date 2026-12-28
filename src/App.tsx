@@ -48,12 +48,40 @@ export default function App() {
   const [muted, setMuted] = useState(false)
 
   const unlock = useCallback(() => {
-    void retroSynth.unlock()
+    if (!retroSynth.isRunning()) {
+      void retroSynth.unlock()
+    }
   }, [])
 
   useEffect(() => {
     retroSynth.setMuted(muted)
   }, [muted])
+
+  useEffect(() => {
+    const unlockIfNeeded = () => {
+      if (!retroSynth.isRunning()) {
+        void retroSynth.unlock()
+      }
+    }
+    const resumeWhenVisible = () => {
+      if (document.visibilityState === 'hidden') return
+      retroSynth.restoreAfterBackground()
+    }
+
+    window.addEventListener('touchstart', unlockIfNeeded, { capture: true, passive: true })
+    window.addEventListener('pointerdown', unlockIfNeeded, { capture: true })
+    window.addEventListener('click', unlockIfNeeded, { capture: true })
+    document.addEventListener('visibilitychange', resumeWhenVisible)
+    window.addEventListener('pageshow', resumeWhenVisible)
+
+    return () => {
+      window.removeEventListener('touchstart', unlockIfNeeded, { capture: true })
+      window.removeEventListener('pointerdown', unlockIfNeeded, { capture: true })
+      window.removeEventListener('click', unlockIfNeeded, { capture: true })
+      document.removeEventListener('visibilitychange', resumeWhenVisible)
+      window.removeEventListener('pageshow', resumeWhenVisible)
+    }
+  }, [])
 
   useEffect(() => {
     const prevent = (event: TouchEvent) => {
