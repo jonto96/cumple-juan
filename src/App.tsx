@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { preloadImage } from './assets/preload'
 import caminoArt from './assets/camino-gourette.webp'
 import chairliftArt from './assets/telesilla-subida.webp'
@@ -10,6 +10,7 @@ import hotelDayArt from './assets/hotel-dia.webp'
 import hotelNightArt from './assets/hotel-noche.webp'
 import rentalArt from './assets/alquiler-esqui.webp'
 import summitArt from './assets/cumbre-pene-blanque.webp'
+import { RadioPlayer } from './audio/radioPlayer'
 import { retroSynth } from './audio/synth'
 import { BackButton } from './components/BackButton'
 import { MuteButton } from './components/MuteButton'
@@ -58,6 +59,19 @@ const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
   chapter: 900,
 }
 
+const FINALE_RADIO_SCENES: SceneId[] = ['finale-albums', 'finale-letter', 'finale-summary']
+
+const NIGHT_THEME_SCENES: SceneId[] = ['intro', 'candles', 'car', 'hotel', 'hotel-closing']
+
+function setThemeColor(hex: string) {
+  const metas = document.querySelectorAll('meta[name="theme-color"]')
+  metas.forEach((meta) => {
+    meta.setAttribute('content', hex)
+  })
+  document.body.classList.toggle('theme-night', hex === '#0f172a')
+  document.body.classList.toggle('theme-day', hex !== '#0f172a')
+}
+
 const LOOKAHEAD_SRC: Partial<Record<SceneId, string | string[]>> = {
   intro: undefined,
   candles: gouretteMap,
@@ -93,6 +107,7 @@ export default function App() {
   const [game, setGame] = useState<GameSnapshot>(createStartingGame)
   const [muted, setMuted] = useState(false)
   const [fromSummary, setFromSummary] = useState(false)
+  const finaleRadioRef = useRef<RadioPlayer | null>(null)
 
   const unlock = useCallback(() => {
     if (!retroSynth.isRunning()) {
@@ -102,11 +117,41 @@ export default function App() {
 
   useEffect(() => {
     retroSynth.setMuted(muted)
+    finaleRadioRef.current?.setMuted(muted)
   }, [muted])
 
   useEffect(() => {
     preloadLookahead(game.scene)
   }, [game.scene])
+
+  useEffect(() => {
+    const night = NIGHT_THEME_SCENES.includes(game.scene)
+    setThemeColor(night ? '#0f172a' : '#dceeff')
+  }, [game.scene])
+
+  useEffect(() => {
+    const inFinale = FINALE_RADIO_SCENES.includes(game.scene)
+    if (!inFinale) {
+      finaleRadioRef.current?.stop()
+      finaleRadioRef.current = null
+      return
+    }
+    if (!finaleRadioRef.current) {
+      const player = new RadioPlayer({ sequential: true })
+      player.setMuted(muted)
+      finaleRadioRef.current = player
+      void player.play()
+      return
+    }
+    finaleRadioRef.current.setMuted(muted)
+  }, [game.scene, muted])
+
+  useEffect(() => {
+    return () => {
+      finaleRadioRef.current?.stop()
+      finaleRadioRef.current = null
+    }
+  }, [])
 
   useEffect(() => {
     const unlockIfNeeded = () => {

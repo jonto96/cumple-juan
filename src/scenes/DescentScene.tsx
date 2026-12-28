@@ -16,7 +16,7 @@ type DescentSceneProps = {
   onContinue: () => void
 }
 
-type Step = 'intro' | 'ready' | 'play' | 'juan' | 'jon' | 'gift' | 'done'
+type Step = 'intro' | 'ready' | 'play' | 'score' | 'juan' | 'jon' | 'gift' | 'done'
 
 const RETRY_COPY: Record<Exclude<SkiCrashKind, 'finale'>, string> = {
   pine: '¡Uy! Te has comido un pino — ¡otra vez!',
@@ -32,6 +32,7 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
   const [runId, setRunId] = useState(0)
   const [retryHint, setRetryHint] = useState<string | null>(null)
   const [meters, setMeters] = useState(0)
+  const [finalScore, setFinalScore] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const retryingRef = useRef(false)
 
@@ -56,13 +57,18 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
       backgroundSrc: slopeArt,
       goalMeters: DESCENT_GOAL_METERS,
       onMeters: (value) => setMeters(value),
-      onCrash: (kind) => {
+      onGoal: () => {
+        retroSynth.play('fanfare')
+      },
+      onCrash: (kind, crashMeters) => {
         retroSynth.play('crash')
         if (kind === 'finale') {
+          setFinalScore(crashMeters)
+          setStep('score')
           window.setTimeout(() => {
             setDialogue(DESCENT_JUAN)
             setStep('juan')
-          }, 1500)
+          }, 2200)
           return
         }
         retryingRef.current = true
@@ -106,9 +112,15 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
 
   const showIntro = step === 'intro' || step === 'ready'
   const showRun =
-    step === 'play' || step === 'juan' || step === 'jon' || step === 'gift' || step === 'done'
+    step === 'play' ||
+    step === 'score' ||
+    step === 'juan' ||
+    step === 'jon' ||
+    step === 'gift' ||
+    step === 'done'
   const showTalk = step === 'juan' || step === 'jon'
   const showGift = step === 'gift'
+  const pastGoal = meters >= DESCENT_GOAL_METERS
 
   return (
     <section
@@ -118,7 +130,7 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
           restartRun()
           return
         }
-        if (showGift || step === 'play') return
+        if (showGift || step === 'play' || step === 'score') return
         setScreenTap((value) => value + 1)
       }}
     >
@@ -135,8 +147,14 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
           <canvas ref={canvasRef} className="ski-canvas" aria-label="Descenso de esquí" />
           {step === 'play' ? (
             <p className="ski-meters" aria-live="polite">
-              {meters} m / {DESCENT_GOAL_METERS} m
+              {pastGoal ? `${meters} m · ★ META` : `${meters} m / ${DESCENT_GOAL_METERS} m`}
             </p>
+          ) : null}
+          {step === 'score' ? (
+            <div className="ski-score" role="status">
+              <p>¡META SUPERADA!</p>
+              <strong>{finalScore} m</strong>
+            </div>
           ) : null}
           {step === 'play' && !retryHint ? (
             <p className="ski-hint">Arrastra o pulsa izquierda / derecha</p>

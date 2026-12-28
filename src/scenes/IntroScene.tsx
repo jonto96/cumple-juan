@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { DialogueBox } from '../components/DialogueBox'
 import { PixelButton } from '../components/PixelButton'
+import { Snowfall } from '../components/Snowfall'
 import { Starfield } from '../components/Starfield'
 import { INTRO_LINES } from './script'
 
@@ -27,6 +28,7 @@ export function IntroScene({ onStart }: IntroSceneProps) {
   return (
     <section className="scene scene-night" onPointerDown={() => setScreenTap((value) => value + 1)}>
       <Starfield />
+      <Snowfall soft />
       <div className="scene-stage">
         <div className="intro-emblem">
           <div className="intro-badge">EDICIÓN ESPECIAL · CUMPLEAÑOS</div>

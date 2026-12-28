@@ -80,18 +80,18 @@ export function GouretteScene({ onContinue }: GouretteSceneProps) {
       <div className="scene-stage">
         <GouretteMap />
         {step === 'gift' ? (
-          <>
+          <div className="gourette-gift-stack">
             <GiftCard
               title={GOURETTE_GIFT.title}
               detail={GOURETTE_GIFT.detail}
               onContinue={giftReady ? advance : undefined}
             />
-            <div className="btn-stack" style={{ marginTop: 8 }}>
+            <div className="btn-stack">
               <PixelLink href={HOTEL_URL} tone="sapphire">
                 HOTEL · LOU SARRI
               </PixelLink>
             </div>
-          </>
+          </div>
         ) : null}
       </div>
       {line ? (

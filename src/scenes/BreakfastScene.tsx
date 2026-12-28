@@ -13,7 +13,6 @@ import { PixelButton } from '../components/PixelButton'
 import { SceneBadge } from '../components/SceneBadge'
 import {
   BREAKFAST_GIFT,
-  BREAKFAST_HINTS,
   BREAKFAST_INTRO,
   BREAKFAST_REACTIONS,
   type DialogueLine,
@@ -85,10 +84,13 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
   const pick = (id: StationId) => {
     if (taken.includes(id) || showGift || showCta) return
     if (id !== nextId) {
+      retroSynth.play('error')
       retroSynth.play('block')
+      setTaken([])
+      setReadyFrame(0)
       setDialogue({
         speaker: 'JON',
-        text: BREAKFAST_HINTS[nextId ?? 'cafe'],
+        text: '¡Orden incorrecto! Memoriza: croissants, tostadas, zumos, frutita y café. Empieza de nuevo.',
       })
       return
     }
@@ -148,7 +150,7 @@ export function BreakfastScene({ onContinue }: BreakfastSceneProps) {
                   className="breakfast-chip"
                   label={station.label}
                   done={collected}
-                  next={station.id === nextId}
+                  next={false}
                   disabled={collected}
                   style={{ left: `${station.x}%`, top: `${station.y}%` }}
                   onPress={() => pick(station.id)}

@@ -12,13 +12,17 @@ type SlopesForfaitsSceneProps = {
   onContinue: () => void
 }
 
+const PAN_MS = 14000
+
 export function SlopesForfaitsScene({ onContinue }: SlopesForfaitsSceneProps) {
   const [line, setLine] = useState(0)
-  const [showCta, setShowCta] = useState(false)
+  const [dialogueDone, setDialogueDone] = useState(false)
+  const [panDone, setPanDone] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
   const stopAmbience = useRef<(() => void) | null>(null)
   const current = SLOPES_FORFAITS_LINES[line] ?? SLOPES_FORFAITS_LINES[0]
   const last = line >= SLOPES_FORFAITS_LINES.length - 1
+  const showCta = dialogueDone && panDone
 
   useEffect(() => {
     void retroSynth.unlock().then(() => {
@@ -31,13 +35,18 @@ export function SlopesForfaitsScene({ onContinue }: SlopesForfaitsSceneProps) {
     }
   }, [])
 
+  useEffect(() => {
+    const id = window.setTimeout(() => setPanDone(true), PAN_MS)
+    return () => window.clearTimeout(id)
+  }, [])
+
   const advance = () => {
-    if (showCta) return
+    if (dialogueDone) return
     if (!last) {
       setLine((value) => value + 1)
       return
     }
-    setShowCta(true)
+    setDialogueDone(true)
   }
 
   return (
@@ -54,6 +63,7 @@ export function SlopesForfaitsScene({ onContinue }: SlopesForfaitsSceneProps) {
             draggable={false}
             loading="eager"
             decoding="sync"
+            onAnimationEnd={() => setPanDone(true)}
           />
         </div>
         {showCta ? (
@@ -75,7 +85,7 @@ export function SlopesForfaitsScene({ onContinue }: SlopesForfaitsSceneProps) {
           speaker={current.speaker}
           text={current.text}
           onAdvance={advance}
-          locked={showCta}
+          locked={dialogueDone}
           screenTap={screenTap}
         />
         {showCta ? (
