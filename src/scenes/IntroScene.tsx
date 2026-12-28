@@ -66,7 +66,7 @@ export function IntroScene({ onStart }: IntroSceneProps) {
           aria-label="Añadir a pantalla de inicio"
           onPointerDown={(event) => event.stopPropagation()}
         >
-          <div className="install-prompt-card">
+          <div className="install-prompt-card allow-scroll">
             <h2>Mejor a pantalla completa</h2>
             <ol>
               <li>
