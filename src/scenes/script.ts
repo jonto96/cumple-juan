@@ -193,11 +193,15 @@ export const CHAIRLIFT_LINE: DialogueLine = {
 export const HOTEL_CLOSING_LINES: DialogueLine[] = [
   {
     speaker: 'JON',
-    text: 'Se acabó la aventura de hoy... pero el viaje sigue en nuestras fotos.',
+    text: 'Se acabó la aventura de hoy... ¿Quieres ver las fotitos que te he sacado?.',
   },
   {
     speaker: 'JUAN',
-    text: '¿El álbum del año? Dale, quiero verlo.',
+    text: '¡Sí!',
+  },
+  {
+    speaker: 'JUAN',
+    text: 'Pero... ¿y todas estas fotos?',
   },
 ]
 
