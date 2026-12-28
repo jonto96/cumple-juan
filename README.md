@@ -19,7 +19,7 @@ Web app interactiva de cumpleaños para Juan (29 de diciembre de 2026). Estétic
 
 8. Minijuego: tienda de alquiler Lou Sarri → material completo 3 días
 9. Minijuego: descenso desde Pène Blanque (si chocas, repites la bajada) → clases particulares
-10. Cierre en 3 pantallas: 5 álbumes de viajes, carta de cumpleaños, y resumen del plan con regalos, enlaces y atajos
+10. Cierre en 3 pantallas: 10 álbumes de viajes, carta de cumpleaños, y resumen del plan con regalos, enlaces y atajos
 
 ### Radio del coche
 
@@ -27,7 +27,7 @@ Por defecto suenan 3 melodías chiptune. Para usar MP3 reales, copia los archivo
 
 ### Cierre final
 
-Los 5 álbumes (`Viaje 1` a `Viaje 5`), la carta y el resumen del plan están en `src/data/finalMemories.ts`. Para usar fotos reales, cópialas en `public/photos/` y apunta cada `imageUrl` a `${import.meta.env.BASE_URL}photos/tu-archivo.webp`.
+Los 10 álbumes (`Nieve` a `Bélgica`), la carta y el resumen del plan están en `src/data/finalMemories.ts`. Las fotos viven en `public/photos/<viaje>/NN.webp` y cada `imageUrl` usa `${import.meta.env.BASE_URL}photos/tu-archivo.webp`.
 
 ## Desarrollo
 

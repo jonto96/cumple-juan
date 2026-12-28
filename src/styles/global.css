@@ -1396,6 +1396,10 @@ canvas {
   box-shadow: 0 10px 22px rgba(36, 48, 68, 0.16);
 }
 
+.polaroid-card {
+  padding: 12px;
+}
+
 .finale-letter {
   padding-top: 28px;
 }
@@ -1459,6 +1463,26 @@ canvas {
   color: #2a241c;
 }
 
+.polaroid-card .memory-kicker {
+  margin-bottom: 6px;
+}
+
+.polaroid-card .album-title {
+  margin-bottom: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.polaroid-card .album-meta,
+.polaroid-card .memory-caption {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.polaroid-card .album-meta {
+  margin-bottom: 8px;
+}
+
 .finale-sign {
   margin: 8px 0 0;
   font-family: var(--font-label);
@@ -1469,28 +1493,27 @@ canvas {
 .album-pills {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
 }
 
 .album-pill {
-  min-height: 52px;
-  padding: 6px 2px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 1px;
   border: 2px solid rgba(58, 66, 84, 0.18);
-  border-radius: 14px;
+  border-radius: 12px;
   background: rgba(255, 252, 245, 0.94);
   color: #243044;
   box-shadow: var(--press-shadow);
   font-family: var(--font-label);
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: 8px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  hyphens: none;
+  white-space: nowrap;
   cursor: pointer;
-}
-
-.album-pill-mark {
-  display: block;
-  margin-bottom: 2px;
-  color: #5b8fb8;
-  font-size: 11px;
 }
 
 .album-pill.is-active {
@@ -1501,10 +1524,14 @@ canvas {
 }
 
 .polaroid-frame {
-  padding: 8px 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: min(32dvh, 260px);
+  padding: 8px 8px 16px;
   border: 2px solid rgba(90, 74, 52, 0.16);
   border-radius: 12px;
-  background: #fffdf8;
+  background: #f4efe4;
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), 0 6px 14px rgba(36, 48, 68, 0.12);
   touch-action: pan-y;
   overflow: hidden;
@@ -1513,9 +1540,12 @@ canvas {
 .polaroid-frame img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
   border-radius: 8px;
-  image-rendering: pixelated;
+  background: #f4efe4;
+  image-rendering: auto;
 }
 
 .memory-count {
