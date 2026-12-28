@@ -1,11 +1,13 @@
 /**
- * Cierre de la aventura: dedicatoria y álbum.
+ * Cierre de la aventura: 5 álbumes de viajes, carta y resumen del plan.
  *
  * Fotos reales:
  * 1. Copia los archivos a `public/photos/` (jpg, png o webp).
- * 2. Cambia `imageUrl` de cada recuerdo a
+ * 2. Cambia `imageUrl` de cada foto a
  *    `${import.meta.env.BASE_URL}photos/tu-archivo.webp`.
  *    En GitHub Pages eso resuelve a `/cumple-juan/photos/tu-archivo.webp`.
+ * 3. Sustituye los placeholders de `TRAVEL_ALBUMS` (ahora usan
+ *    `recuerdo-1.webp`, `recuerdo-2.webp` y `recuerdo-3.webp`).
  *
  * Audios:
  * - La radio del coche usa chiptune por defecto.
@@ -13,11 +15,19 @@
  *   `audioUrl` en `src/audio/radioTracks.ts`.
  */
 
-export type MemoryPhoto = {
+export type AlbumPhoto = {
   imageUrl: string
   caption: string
-  date: string
   alt: string
+}
+
+export type TravelAlbum = {
+  id: string
+  title: string
+  date: string
+  location: string
+  summary: string
+  photos: AlbumPhoto[]
 }
 
 const photo = (file: string) => `${import.meta.env.BASE_URL}photos/${file}`
@@ -32,26 +42,113 @@ export const FINAL_DEDICATION = {
   signoff: 'Jon',
 } as const
 
-export const FINAL_MEMORIES: MemoryPhoto[] = [
+export const TRAVEL_ALBUMS: TravelAlbum[] = [
   {
-    imageUrl: photo('recuerdo-1.webp'),
-    caption: 'El día que empezó todo esto: velas, deseo y un 29 que había que celebrar bien.',
-    date: '29 dic 2026',
-    alt: 'Tarta de cumpleaños pixel-art',
+    id: 'viaje-1',
+    title: 'Viaje 1',
+    date: '2026',
+    location: 'Por completar',
+    summary: 'Primer viaje del año. Aquí irán las fotos reales cuando las copies en public/photos/.',
+    photos: [
+      {
+        imageUrl: photo('recuerdo-1.webp'),
+        caption: 'Placeholder · sustituye por una foto real del Viaje 1.',
+        alt: 'Placeholder pixel-art del Viaje 1',
+      },
+      {
+        imageUrl: photo('recuerdo-2.webp'),
+        caption: 'Placeholder · añade más fotos del Viaje 1 en este álbum.',
+        alt: 'Placeholder pixel-art de carretera y montañas',
+      },
+    ],
   },
   {
-    imageUrl: photo('recuerdo-2.webp'),
-    caption: 'Carretera, radio y montañas. Madrid se queda atrás y Gourette ya se ve cerca.',
-    date: '15 ene 2027',
-    alt: 'Coche hacia las montañas pixel-art',
+    id: 'viaje-2',
+    title: 'Viaje 2',
+    date: '2026',
+    location: 'Por completar',
+    summary: 'Segundo viaje del año. Cambia título, fecha, lugar y fotos cuando tengas el recuerdo real.',
+    photos: [
+      {
+        imageUrl: photo('recuerdo-2.webp'),
+        caption: 'Placeholder · sustituye por una foto real del Viaje 2.',
+        alt: 'Placeholder pixel-art del Viaje 2',
+      },
+      {
+        imageUrl: photo('recuerdo-3.webp'),
+        caption: 'Placeholder · añade más fotos del Viaje 2 en este álbum.',
+        alt: 'Placeholder pixel-art de nieve y pinos',
+      },
+    ],
   },
   {
-    imageUrl: photo('recuerdo-3.webp'),
-    caption: 'Pène Blanque, nieve hasta el hotel y la promesa de volver a subir juntos.',
-    date: '16 ene 2027',
-    alt: 'Esquiador entre pinos pixel-art',
+    id: 'viaje-3',
+    title: 'Viaje 3',
+    date: '2026',
+    location: 'Por completar',
+    summary: 'Tercer viaje del año. El visor ya funciona con swipe y los botones ANT / SIG.',
+    photos: [
+      {
+        imageUrl: photo('recuerdo-3.webp'),
+        caption: 'Placeholder · sustituye por una foto real del Viaje 3.',
+        alt: 'Placeholder pixel-art del Viaje 3',
+      },
+      {
+        imageUrl: photo('recuerdo-1.webp'),
+        caption: 'Placeholder · añade más fotos del Viaje 3 en este álbum.',
+        alt: 'Placeholder pixel-art de tarta',
+      },
+    ],
+  },
+  {
+    id: 'viaje-4',
+    title: 'Viaje 4',
+    date: '2026',
+    location: 'Por completar',
+    summary: 'Cuarto viaje del año. Deja aquí el resumen corto y las fotos que más os gusten.',
+    photos: [
+      {
+        imageUrl: photo('recuerdo-1.webp'),
+        caption: 'Placeholder · sustituye por una foto real del Viaje 4.',
+        alt: 'Placeholder pixel-art del Viaje 4',
+      },
+      {
+        imageUrl: photo('recuerdo-3.webp'),
+        caption: 'Placeholder · añade más fotos del Viaje 4 en este álbum.',
+        alt: 'Placeholder pixel-art de esquiador',
+      },
+    ],
+  },
+  {
+    id: 'viaje-5',
+    title: 'Viaje 5',
+    date: '2026',
+    location: 'Por completar',
+    summary: 'Quinto viaje del año. Cuando copies las fotos reales, este álbum quedará listo.',
+    photos: [
+      {
+        imageUrl: photo('recuerdo-2.webp'),
+        caption: 'Placeholder · sustituye por una foto real del Viaje 5.',
+        alt: 'Placeholder pixel-art del Viaje 5',
+      },
+      {
+        imageUrl: photo('recuerdo-1.webp'),
+        caption: 'Placeholder · añade más fotos del Viaje 5 en este álbum.',
+        alt: 'Placeholder pixel-art final',
+      },
+    ],
   },
 ]
+
+export const TRIP_PLAN = {
+  kicker: 'EL PLAN',
+  title: 'Gourette · 15–19 enero 2027',
+  lines: [
+    'Salida el viernes a las 14:30 desde Calle Goiri 1, Madrid',
+    'Ruta de 5 h 33 min hasta el Club Belambra Lou Sarri',
+    '4 noches, nieve y las pistas de Pène Blanque',
+  ],
+} as const
 
 export const TRIP_SUMMARY = [
   'Alojamiento 4 noches · 15–19 ene',
@@ -60,3 +157,6 @@ export const TRIP_SUMMARY = [
   'Material 3 días',
   'Clases particulares 1h 30/día',
 ] as const
+
+export const HOTEL_URL = 'https://www.gourette.com/en/holiday-villages/belambra-club-lou-sarri/'
+export const GOURETTE_URL = 'https://www.gourette.com/'

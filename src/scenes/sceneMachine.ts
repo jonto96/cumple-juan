@@ -1,4 +1,10 @@
-import { SCENE_FLOW, type GameSnapshot, type SceneId, type TransitionKind } from './types'
+import {
+  SCENE_FLOW,
+  SCENE_ORDER,
+  type GameSnapshot,
+  type SceneId,
+  type TransitionKind,
+} from './types'
 
 export function createInitialGame(): GameSnapshot {
   return { scene: 'intro', transition: 'none' }
@@ -30,6 +36,12 @@ export function clearTransition(state: GameSnapshot): GameSnapshot {
 
 export function goToScene(scene: SceneId): GameSnapshot {
   return { scene, transition: 'none' }
+}
+
+export function goPreviousScene(state: GameSnapshot): GameSnapshot {
+  const index = SCENE_ORDER.indexOf(state.scene)
+  if (index <= 0) return { ...state, transition: 'none' }
+  return { scene: SCENE_ORDER[index - 1], transition: 'none' }
 }
 
 export function replayQuest(): GameSnapshot {

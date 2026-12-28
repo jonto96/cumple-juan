@@ -13,7 +13,7 @@ export function PixelLink({ href, children, tone = 'amber' }: PixelLinkProps) {
       className={`pixel-btn ${toneClass}`.trim()}
       href={href}
       target="_blank"
-      rel="noreferrer"
+      rel="noopener noreferrer"
       onPointerDown={(event) => {
         event.stopPropagation()
         retroSynth.play('click')
