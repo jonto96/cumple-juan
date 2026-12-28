@@ -1,19 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
+import { preloadImage } from './assets/preload'
+import caminoArt from './assets/camino-gourette.webp'
+import chairliftArt from './assets/telesilla-subida.webp'
+import breakfast0 from './assets/desayuno-0.webp'
+import estacionArt from './assets/estacion-panoramica.webp'
+import forfaitsArt from './assets/venta-forfaits.webp'
+import gouretteMap from './assets/gourette-map.webp'
+import hotelDayArt from './assets/hotel-dia.webp'
+import hotelNightArt from './assets/hotel-noche.webp'
+import rentalArt from './assets/alquiler-esqui.webp'
+import summitArt from './assets/cumbre-pene-blanque.webp'
 import { retroSynth } from './audio/synth'
 import { BackButton } from './components/BackButton'
 import { MuteButton } from './components/MuteButton'
 import { BreakfastScene } from './scenes/BreakfastScene'
 import { CandlesScene } from './scenes/CandlesScene'
 import { CarScene } from './scenes/CarScene'
+import { ChairliftScene } from './scenes/ChairliftScene'
 import { DescentScene } from './scenes/DescentScene'
 import { FinaleAlbumsScene } from './scenes/FinaleAlbumsScene'
 import { FinaleLetterScene } from './scenes/FinaleLetterScene'
 import { FinaleSummaryScene } from './scenes/FinaleSummaryScene'
 import { ForfaitsScene } from './scenes/ForfaitsScene'
 import { GouretteScene } from './scenes/GouretteScene'
+import { HotelClosingScene } from './scenes/HotelClosingScene'
 import { HotelScene } from './scenes/HotelScene'
 import { IntroScene } from './scenes/IntroScene'
 import { RentalScene } from './scenes/RentalScene'
+import { SlopesForfaitsScene } from './scenes/SlopesForfaitsScene'
+import { SlopesRentalScene } from './scenes/SlopesRentalScene'
 import {
   advanceScene,
   beginTransition,
@@ -25,7 +40,7 @@ import {
   replayQuest,
 } from './scenes/sceneMachine'
 import { TransitionOverlay } from './scenes/TransitionOverlay'
-import { SCENE_IDS, type GameSnapshot, type SceneId, type TransitionKind } from './scenes/types'
+import { SCENE_FLOW, SCENE_IDS, type GameSnapshot, type SceneId, type TransitionKind } from './scenes/types'
 
 function createStartingGame(): GameSnapshot {
   if (import.meta.env.DEV) {
@@ -39,13 +54,45 @@ function createStartingGame(): GameSnapshot {
 
 const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
   cartridge: 1100,
-  'birthday-snow': 3600,
+  'birthday-snow': 2800,
   chapter: 900,
+}
+
+const LOOKAHEAD_SRC: Partial<Record<SceneId, string | string[]>> = {
+  intro: undefined,
+  candles: gouretteMap,
+  gourette: caminoArt,
+  car: hotelNightArt,
+  hotel: breakfast0,
+  breakfast: estacionArt,
+  'slopes-forfaits': forfaitsArt,
+  forfaits: estacionArt,
+  'slopes-rental': rentalArt,
+  rental: chairliftArt,
+  chairlift: summitArt,
+  descent: `${import.meta.env.BASE_URL}photos/0-nieve/01.webp`,
+  'hotel-closing': hotelDayArt,
+}
+
+function preloadLookahead(scene: SceneId) {
+  const next = SCENE_FLOW[scene]
+  if (!next) return
+  if (scene === 'descent') {
+    void preloadImage(`${import.meta.env.BASE_URL}photos/0-nieve/01.webp`)
+    return
+  }
+  const src = LOOKAHEAD_SRC[scene]
+  if (!src) return
+  const list = Array.isArray(src) ? src : [src]
+  list.forEach((item) => {
+    void preloadImage(item)
+  })
 }
 
 export default function App() {
   const [game, setGame] = useState<GameSnapshot>(createStartingGame)
   const [muted, setMuted] = useState(false)
+  const [fromSummary, setFromSummary] = useState(false)
 
   const unlock = useCallback(() => {
     if (!retroSynth.isRunning()) {
@@ -56,6 +103,10 @@ export default function App() {
   useEffect(() => {
     retroSynth.setMuted(muted)
   }, [muted])
+
+  useEffect(() => {
+    preloadLookahead(game.scene)
+  }, [game.scene])
 
   useEffect(() => {
     const unlockIfNeeded = () => {
@@ -101,11 +152,14 @@ export default function App() {
   }, [])
 
   const startTransition = (kind: Exclude<TransitionKind, 'none'>) => {
+    setFromSummary(false)
     setGame((state) => beginTransition(state, kind))
     if (kind === 'birthday-snow') {
+      void preloadImage(gouretteMap)
+      // Veil reaches opacity 1 (~22% of 2.8s ≈ 616ms) before swapping scenes.
       window.setTimeout(() => {
         setGame((state) => advanceScene(state))
-      }, 2500)
+      }, 900)
       window.setTimeout(() => {
         setGame((state) => clearTransition(state))
       }, TRANSITION_MS[kind])
@@ -117,6 +171,8 @@ export default function App() {
   }
 
   const showBack = game.scene !== 'intro' && game.transition === 'none'
+  const showSummaryJump =
+    fromSummary && game.scene !== 'finale-summary' && game.transition === 'none'
 
   return (
     <div className="stage-wrap">
@@ -137,6 +193,21 @@ export default function App() {
             setMuted((value) => !value)
           }}
         />
+        {showSummaryJump ? (
+          <button
+            type="button"
+            className="summary-jump-btn"
+            onPointerDown={(event) => {
+              event.stopPropagation()
+              unlock()
+              retroSynth.play('click')
+              setFromSummary(false)
+              setGame(goToScene('finale-summary'))
+            }}
+          >
+            ↩ RESUMEN
+          </button>
+        ) : null}
         {game.scene === 'intro' ? <IntroScene onStart={() => startTransition('cartridge')} /> : null}
         {game.scene === 'candles' ? (
           <CandlesScene onCleared={() => startTransition('birthday-snow')} />
@@ -153,14 +224,26 @@ export default function App() {
         {game.scene === 'breakfast' ? (
           <BreakfastScene onContinue={() => startTransition('chapter')} />
         ) : null}
+        {game.scene === 'slopes-forfaits' ? (
+          <SlopesForfaitsScene onContinue={() => startTransition('chapter')} />
+        ) : null}
         {game.scene === 'forfaits' ? (
           <ForfaitsScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'slopes-rental' ? (
+          <SlopesRentalScene onContinue={() => startTransition('chapter')} />
         ) : null}
         {game.scene === 'rental' ? (
           <RentalScene onContinue={() => startTransition('chapter')} />
         ) : null}
+        {game.scene === 'chairlift' ? (
+          <ChairliftScene onContinue={() => startTransition('chapter')} />
+        ) : null}
         {game.scene === 'descent' ? (
           <DescentScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'hotel-closing' ? (
+          <HotelClosingScene onContinue={() => startTransition('chapter')} />
         ) : null}
         {game.scene === 'finale-albums' ? (
           <FinaleAlbumsScene onContinue={() => startTransition('chapter')} />
@@ -170,8 +253,14 @@ export default function App() {
         ) : null}
         {game.scene === 'finale-summary' ? (
           <FinaleSummaryScene
-            onReplay={() => setGame(replayQuest())}
-            onJump={(scene) => setGame(goToScene(scene))}
+            onReplay={() => {
+              setFromSummary(false)
+              setGame(replayQuest())
+            }}
+            onJump={(scene) => {
+              setFromSummary(true)
+              setGame(goToScene(scene))
+            }}
           />
         ) : null}
         <TransitionOverlay kind={game.transition} />

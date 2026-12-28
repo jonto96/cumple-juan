@@ -9,7 +9,7 @@ import { PixelButton } from '../components/PixelButton'
 import { SceneArt } from '../components/SceneArt'
 import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
-import { mountSkiRun, type SkiCrashKind } from '../pixel/skiRun'
+import { DESCENT_GOAL_METERS, mountSkiRun, type SkiCrashKind } from '../pixel/skiRun'
 import { DESCENT_GIFT, DESCENT_INTRO, DESCENT_JON, DESCENT_JUAN, type DialogueLine } from './script'
 
 type DescentSceneProps = {
@@ -31,8 +31,8 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
   const [screenTap, setScreenTap] = useState(0)
   const [runId, setRunId] = useState(0)
   const [retryHint, setRetryHint] = useState<string | null>(null)
+  const [meters, setMeters] = useState(0)
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const retryTimerRef = useRef<number>(0)
   const retryingRef = useRef(false)
 
   useEffect(() => {
@@ -40,9 +40,9 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
   }, [])
 
   const restartRun = () => {
-    window.clearTimeout(retryTimerRef.current)
     retryingRef.current = false
     setRetryHint(null)
+    setMeters(0)
     setRunId((value) => value + 1)
     setStep('play')
   }
@@ -54,6 +54,8 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
     retryingRef.current = false
     const handle = mountSkiRun(canvas, {
       backgroundSrc: slopeArt,
+      goalMeters: DESCENT_GOAL_METERS,
+      onMeters: (value) => setMeters(value),
       onCrash: (kind) => {
         retroSynth.play('crash')
         if (kind === 'finale') {
@@ -65,9 +67,6 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
         }
         retryingRef.current = true
         setRetryHint(RETRY_COPY[kind])
-        retryTimerRef.current = window.setTimeout(() => {
-          restartRun()
-        }, 1200)
       },
     })
     return () => {
@@ -76,8 +75,6 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
     // Restart only when a new run begins.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step === 'play', runId])
-
-  useEffect(() => () => window.clearTimeout(retryTimerRef.current), [])
 
   const advanceIntro = () => {
     if (step === 'intro') setStep('ready')
@@ -102,6 +99,7 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
   }
 
   const startRun = () => {
+    setMeters(0)
     setRunId((value) => value + 1)
     setStep('play')
   }
@@ -135,6 +133,11 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
       {showRun ? (
         <div className="ski-stage">
           <canvas ref={canvasRef} className="ski-canvas" aria-label="Descenso de esquí" />
+          {step === 'play' ? (
+            <p className="ski-meters" aria-live="polite">
+              {meters} m / {DESCENT_GOAL_METERS} m
+            </p>
+          ) : null}
           {step === 'play' && !retryHint ? (
             <p className="ski-hint">Arrastra o pulsa izquierda / derecha</p>
           ) : null}
@@ -192,17 +195,11 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
               <div className="gift-spacer" />
             </>
           ) : (
-            <DialogueBox
-              speaker={DESCENT_JON.speaker}
-              text={DESCENT_JON.text}
-              onAdvance={() => undefined}
-              locked
-              screenTap={screenTap}
-            />
+            <div className="gift-spacer" />
           )}
           {step === 'done' ? (
             <PixelButton tone="ruby" onClick={onContinue}>
-              VER ÁLBUMES ▶
+              VOLVER AL HOTEL ▶
             </PixelButton>
           ) : null}
         </div>

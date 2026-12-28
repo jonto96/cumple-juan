@@ -10,7 +10,8 @@ import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
 import {
   FORFAIT_CODES,
-  FORFAIT_ERROR,
+  FORFAIT_ERROR_HINT,
+  FORFAIT_ERROR_REVEAL,
   FORFAIT_GIFT,
   FORFAIT_HINT,
   FORFAIT_INTRO,
@@ -25,6 +26,7 @@ type ForfaitsSceneProps = {
 type Step = 'intro' | 'ready' | 'keypad' | 'printing' | 'gift' | 'done'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'BORRAR', '0', 'OK'] as const
+const REVEAL_AFTER_FAILS = 3
 
 function isValidCode(value: string): boolean {
   return FORFAIT_CODES.includes(value as (typeof FORFAIT_CODES)[number])
@@ -38,6 +40,7 @@ export function ForfaitsScene({ onContinue }: ForfaitsSceneProps) {
   const [shake, setShake] = useState(false)
   const [giftReady, setGiftReady] = useState(false)
   const [screenTap, setScreenTap] = useState(0)
+  const [fails, setFails] = useState(0)
 
   const openMachine = () => {
     setStep('keypad')
@@ -72,10 +75,12 @@ export function ForfaitsScene({ onContinue }: ForfaitsSceneProps) {
         }, 1400)
         return
       }
+      const nextFails = fails + 1
+      setFails(nextFails)
       retroSynth.play('error')
       setShake(true)
       setLcd('CÓDIGO ERRÓNEO')
-      setDialogue(FORFAIT_ERROR)
+      setDialogue(nextFails >= REVEAL_AFTER_FAILS ? FORFAIT_ERROR_REVEAL : FORFAIT_ERROR_HINT)
       setCode('')
       window.setTimeout(() => setShake(false), 380)
       return
@@ -93,6 +98,7 @@ export function ForfaitsScene({ onContinue }: ForfaitsSceneProps) {
   const showGift = step === 'gift'
   const showCtaIntro = step === 'ready'
   const showCtaEnd = step === 'done'
+  const showDialogue = !showGift && !showCtaEnd
 
   return (
     <section
@@ -155,7 +161,7 @@ export function ForfaitsScene({ onContinue }: ForfaitsSceneProps) {
             />
             <div className="gift-spacer" />
           </>
-        ) : (
+        ) : showDialogue ? (
           <DialogueBox
             speaker={dialogue.speaker}
             text={dialogue.text}
@@ -163,6 +169,8 @@ export function ForfaitsScene({ onContinue }: ForfaitsSceneProps) {
             locked={step !== 'intro'}
             screenTap={screenTap}
           />
+        ) : (
+          <div className="gift-spacer" />
         )}
 
         {showCtaIntro ? (
