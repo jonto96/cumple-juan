@@ -180,10 +180,16 @@ export const SLOPES_FORFAITS_LINES: DialogueLine[] = [
   },
 ]
 
-export const SLOPES_RENTAL_LINE: DialogueLine = {
-  speaker: 'JON',
-  text: '¡Eh! ¿A dónde vas sin esquís?',
-}
+export const SLOPES_RENTAL_LINES: DialogueLine[] = [
+  {
+    speaker: 'JUAN',
+    text: '¡Vamos a esquiar!',
+  },
+  {
+    speaker: 'JON',
+    text: '¡Eh! ¿A dónde vas a esquiar sin esquís? Entra en la tienda y selecciona todo el equipo que necesitas.',
+  },
+]
 
 export const CHAIRLIFT_LINE: DialogueLine = {
   speaker: 'JON',
@@ -221,16 +227,10 @@ export const MAPS_ROUTE_URL =
 
 export const FORFAIT_CODES = ['04042020', '442020'] as const
 
-export const RENTAL_INTRO: DialogueLine[] = [
-  {
-    speaker: 'JUAN',
-    text: '¡Vamos a esquiar!',
-  },
-  {
-    speaker: 'JON',
-    text: '¡Eh! ¿A dónde vas a esquiar sin esquís? Entra en la tienda y selecciona todo el equipo que necesitas.',
-  },
-]
+export const RENTAL_INTRO: DialogueLine = {
+  speaker: 'JON',
+  text: 'Ya estamos en la tienda. Toca cada cosa del equipo que nos hace falta para esquiar.',
+}
 
 export const RENTAL_REACTIONS = {
   esquis: {
