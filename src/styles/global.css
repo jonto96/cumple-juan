@@ -81,8 +81,38 @@ canvas {
   border-radius: 0;
 }
 
-/* iOS PWA standalone: 100dvh can leave a ~50px gap at launch; pin to the viewport. */
-@media (max-width: 520px), (display-mode: standalone) {
+/* Safari móvil (barra superior + inferior): encajar entre chrome, sin 100lvh. */
+@media (max-width: 520px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .stage-wrap,
+  .phone {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* PWA desde icono de inicio: 100dvh deja hueco; anclar con 100lvh. */
+@media (display-mode: standalone) {
   html,
   body,
   #root {
@@ -102,10 +132,7 @@ canvas {
   .stage-wrap,
   .phone {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
     height: 100lvh;
@@ -1952,14 +1979,17 @@ canvas {
   inset: 0;
   z-index: 30;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding: calc(16px + var(--safe-top)) 14px calc(18px + var(--safe-bottom));
-  background: rgba(8, 16, 32, 0.55);
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
 }
 
 .install-prompt-card {
   width: min(340px, 100%);
+  max-height: 85%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 16px 14px 14px;
   border: 2px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius);
