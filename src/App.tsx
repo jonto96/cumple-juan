@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { retroSynth } from './audio/synth'
+import { BackButton } from './components/BackButton'
 import { MuteButton } from './components/MuteButton'
 import { BreakfastScene } from './scenes/BreakfastScene'
 import { CandlesScene } from './scenes/CandlesScene'
 import { CarScene } from './scenes/CarScene'
 import { DescentScene } from './scenes/DescentScene'
-import { FinaleScene } from './scenes/FinaleScene'
+import { FinaleAlbumsScene } from './scenes/FinaleAlbumsScene'
+import { FinaleLetterScene } from './scenes/FinaleLetterScene'
+import { FinaleSummaryScene } from './scenes/FinaleSummaryScene'
 import { ForfaitsScene } from './scenes/ForfaitsScene'
 import { GouretteScene } from './scenes/GouretteScene'
 import { HotelScene } from './scenes/HotelScene'
@@ -17,6 +20,8 @@ import {
   clearTransition,
   createInitialGame,
   finishTransition,
+  goPreviousScene,
+  goToScene,
   replayQuest,
 } from './scenes/sceneMachine'
 import { TransitionOverlay } from './scenes/TransitionOverlay'
@@ -83,9 +88,20 @@ export default function App() {
     }, TRANSITION_MS[kind])
   }
 
+  const showBack = game.scene !== 'intro' && game.transition === 'none'
+
   return (
     <div className="stage-wrap">
       <div className="phone" onPointerDown={unlock}>
+        {showBack ? (
+          <BackButton
+            onBack={() => {
+              unlock()
+              retroSynth.play('click')
+              setGame((state) => goPreviousScene(state))
+            }}
+          />
+        ) : null}
         <MuteButton
           muted={muted}
           onToggle={() => {
@@ -118,8 +134,17 @@ export default function App() {
         {game.scene === 'descent' ? (
           <DescentScene onContinue={() => startTransition('chapter')} />
         ) : null}
-        {game.scene === 'finale' ? (
-          <FinaleScene onReplay={() => setGame(replayQuest())} />
+        {game.scene === 'finale-albums' ? (
+          <FinaleAlbumsScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'finale-letter' ? (
+          <FinaleLetterScene onContinue={() => startTransition('chapter')} />
+        ) : null}
+        {game.scene === 'finale-summary' ? (
+          <FinaleSummaryScene
+            onReplay={() => setGame(replayQuest())}
+            onJump={(scene) => setGame(goToScene(scene))}
+          />
         ) : null}
         <TransitionOverlay kind={game.transition} />
       </div>

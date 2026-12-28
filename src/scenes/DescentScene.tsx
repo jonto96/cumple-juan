@@ -197,7 +197,7 @@ export function DescentScene({ onContinue }: DescentSceneProps) {
           )}
           {step === 'done' ? (
             <PixelButton tone="ruby" onClick={onContinue}>
-              VER SORPRESA FINAL ▶
+              VER ÁLBUMES ▶
             </PixelButton>
           ) : null}
         </div>
