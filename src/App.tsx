@@ -10,7 +10,11 @@ import hotelDayArt from './assets/hotel-dia.webp'
 import hotelNightArt from './assets/hotel-noche.webp'
 import rentalArt from './assets/alquiler-esqui.webp'
 import summitArt from './assets/cumbre-pene-blanque.webp'
-import { RadioPlayer } from './audio/radioPlayer'
+import {
+  pauseAllRadiosForBackground,
+  RadioPlayer,
+  restoreAllRadiosAfterBackground,
+} from './audio/radioPlayer'
 import { retroSynth } from './audio/synth'
 import { BackButton } from './components/BackButton'
 import { MuteButton } from './components/MuteButton'
@@ -99,7 +103,9 @@ export default function App() {
   const [game, setGame] = useState<GameSnapshot>(createStartingGame)
   const [muted, setMuted] = useState(false)
   const [fromSummary, setFromSummary] = useState(false)
+  const [finaleRadio, setFinaleRadio] = useState<RadioPlayer | null>(null)
   const finaleRadioRef = useRef<RadioPlayer | null>(null)
+  const mutedRef = useRef(false)
 
   const unlock = useCallback(() => {
     if (!retroSynth.isRunning()) {
@@ -108,9 +114,14 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    mutedRef.current = muted
     retroSynth.setMuted(muted)
     finaleRadioRef.current?.setMuted(muted)
   }, [muted])
+
+  useEffect(() => {
+    finaleRadioRef.current = finaleRadio
+  }, [finaleRadio])
 
   useEffect(() => {
     preloadLookahead(game.scene)
@@ -124,19 +135,24 @@ export default function App() {
   useEffect(() => {
     const inFinale = FINALE_RADIO_SCENES.includes(game.scene)
     if (!inFinale) {
-      finaleRadioRef.current?.stop()
-      finaleRadioRef.current = null
+      const current = finaleRadioRef.current
+      if (current) {
+        current.stop()
+        finaleRadioRef.current = null
+        setFinaleRadio(null)
+      }
       return
     }
-    if (!finaleRadioRef.current) {
-      const player = new RadioPlayer({ sequential: true })
-      player.setMuted(muted)
-      finaleRadioRef.current = player
-      void player.play()
+    if (finaleRadioRef.current) {
+      finaleRadioRef.current.setMuted(mutedRef.current)
       return
     }
-    finaleRadioRef.current.setMuted(muted)
-  }, [game.scene, muted])
+    const player = new RadioPlayer({ sequential: true })
+    player.setMuted(mutedRef.current)
+    finaleRadioRef.current = player
+    setFinaleRadio(player)
+    void player.play()
+  }, [game.scene])
 
   useEffect(() => {
     return () => {
@@ -151,23 +167,43 @@ export default function App() {
         void retroSynth.unlock()
       }
     }
+    const pauseForBackground = () => {
+      retroSynth.pauseForBackground()
+      pauseAllRadiosForBackground()
+    }
     const resumeWhenVisible = () => {
-      if (document.visibilityState === 'hidden') return
+      if (document.hidden || document.visibilityState === 'hidden') return
       retroSynth.restoreAfterBackground()
+      if (!mutedRef.current) {
+        restoreAllRadiosAfterBackground()
+      }
+    }
+    const onVisibility = () => {
+      if (document.hidden) {
+        pauseForBackground()
+        return
+      }
+      resumeWhenVisible()
     }
 
     window.addEventListener('touchstart', unlockIfNeeded, { capture: true, passive: true })
     window.addEventListener('pointerdown', unlockIfNeeded, { capture: true })
     window.addEventListener('click', unlockIfNeeded, { capture: true })
-    document.addEventListener('visibilitychange', resumeWhenVisible)
+    document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pageshow', resumeWhenVisible)
+    window.addEventListener('pagehide', pauseForBackground)
+    window.addEventListener('blur', pauseForBackground)
+    window.addEventListener('focus', resumeWhenVisible)
 
     return () => {
       window.removeEventListener('touchstart', unlockIfNeeded, { capture: true })
       window.removeEventListener('pointerdown', unlockIfNeeded, { capture: true })
       window.removeEventListener('click', unlockIfNeeded, { capture: true })
-      document.removeEventListener('visibilitychange', resumeWhenVisible)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pageshow', resumeWhenVisible)
+      window.removeEventListener('pagehide', pauseForBackground)
+      window.removeEventListener('blur', pauseForBackground)
+      window.removeEventListener('focus', resumeWhenVisible)
     }
   }, [])
 
@@ -290,6 +326,8 @@ export default function App() {
         ) : null}
         {game.scene === 'finale-summary' ? (
           <FinaleSummaryScene
+            muted={muted}
+            radio={finaleRadio}
             onReplay={() => {
               setFromSummary(false)
               setGame(replayQuest())
