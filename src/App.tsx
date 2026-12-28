@@ -42,6 +42,7 @@ import {
 } from './scenes/sceneMachine'
 import { TransitionOverlay } from './scenes/TransitionOverlay'
 import { SCENE_FLOW, SCENE_IDS, type GameSnapshot, type SceneId, type TransitionKind } from './scenes/types'
+import { CHROME_DAY, CHROME_NIGHT, setChromeTheme } from './themeChrome'
 
 function createStartingGame(): GameSnapshot {
   if (import.meta.env.DEV) {
@@ -62,15 +63,6 @@ const TRANSITION_MS: Record<Exclude<TransitionKind, 'none'>, number> = {
 const FINALE_RADIO_SCENES: SceneId[] = ['finale-albums', 'finale-letter', 'finale-summary']
 
 const NIGHT_THEME_SCENES: SceneId[] = ['intro', 'candles', 'car', 'hotel', 'hotel-closing']
-
-function setThemeColor(hex: string) {
-  const metas = document.querySelectorAll('meta[name="theme-color"]')
-  metas.forEach((meta) => {
-    meta.setAttribute('content', hex)
-  })
-  document.body.classList.toggle('theme-night', hex === '#0f172a')
-  document.body.classList.toggle('theme-day', hex !== '#0f172a')
-}
 
 const LOOKAHEAD_SRC: Partial<Record<SceneId, string | string[]>> = {
   intro: undefined,
@@ -126,7 +118,7 @@ export default function App() {
 
   useEffect(() => {
     const night = NIGHT_THEME_SCENES.includes(game.scene)
-    setThemeColor(night ? '#0f172a' : '#dceeff')
+    setChromeTheme(night ? CHROME_NIGHT : CHROME_DAY)
   }, [game.scene])
 
   useEffect(() => {

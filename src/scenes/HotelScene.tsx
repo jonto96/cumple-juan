@@ -7,6 +7,7 @@ import { PixelButton } from '../components/PixelButton'
 import { SceneArt } from '../components/SceneArt'
 import { SceneBadge } from '../components/SceneBadge'
 import { Snowfall } from '../components/Snowfall'
+import { CHROME_DAY, setChromeTheme } from '../themeChrome'
 import { HOTEL_DAY_LINE, HOTEL_NIGHT_LINE, HOTEL_REST_LINE } from './script'
 
 type HotelSceneProps = {
@@ -77,10 +78,7 @@ export function HotelScene({ onContinue }: HotelSceneProps) {
       stopDayMusic()
       return
     }
-    const metas = document.querySelectorAll('meta[name="theme-color"]')
-    metas.forEach((meta) => meta.setAttribute('content', '#dceeff'))
-    document.body.classList.add('theme-day')
-    document.body.classList.remove('theme-night')
+    setChromeTheme(CHROME_DAY)
     void retroSynth.unlock().then(() => {
       stopDayMusic()
       stopDayMusicRef.current = retroSynth.playMapTheme()

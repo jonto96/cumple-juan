@@ -17,7 +17,7 @@ body,
   min-height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
-  background: #0f172a;
+  background: #0b1426;
   color: var(--dialog);
   touch-action: manipulation;
   -webkit-text-size-adjust: 100%;
@@ -31,11 +31,11 @@ body {
 }
 
 body.theme-day {
-  background: #dceeff;
+  background: #b8dcff;
 }
 
 body.theme-night {
-  background: #0f172a;
+  background: #0b1426;
 }
 
 button,
@@ -112,7 +112,7 @@ canvas {
   }
 
   .stage-wrap {
-    background: #0f172a;
+    background: #0b1426;
   }
 }
 
